@@ -1,6 +1,7 @@
 // Writes the web pages in docs/ and the READMEs in Korean, Japanese and English. Run: npm run build
 import { mkdirSync, writeFileSync } from "node:fs";
 import * as d from "./data.mjs";
+import { commitOrder } from "./commits.mjs";
 import ko from "./text.ko.mjs";
 import ja from "./text.ja.mjs";
 import en from "./text.en.mjs";
@@ -8,42 +9,60 @@ import { readme, readmeName } from "./readme.mjs";
 
 const langs = [ko, ja, en];
 const num = (n) => n.toLocaleString("en-US");
-const sum = (a) => a.reduce((n, x) => n + x, 0);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+const ps = (list) => list.map((p) => `<p>${p}</p>`).join("");
+const pct = (n) => `${n.toFixed(2)}%`;
 
-const table = (summary, head, rows) => `<details><summary>${summary}</summary><div class="scroll"><table><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((c) => `<td>${typeof c === "number" ? num(c) : c}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`;
-const legend = (names) => `<ul class="legend">${names.map((n, i) => `<li><i class="s${i + 1}"></i>${n}</li>`).join("")}</ul>`;
+const legend = (names, counts) => `<ul class="legend">${names.map((n, i) => `<li><i class="s${i + 1}"></i>${n}${counts ? ` <b>${counts[i]}</b>` : ""}</li>`).join("")}</ul>`;
+const table = (t, head, rows) => `<details><summary>${t.table}</summary><table><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((c) => `<td>${num(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></details>`;
 
-// Columns, stacked when a row has more than one value. Text stays HTML so it keeps its size on a phone.
-function columns(t, { title, note, names, rows, max, step, unit, label = [], mark = "" }) {
-  const lines = Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step);
-  const cols = rows.map(([week, ...v], i) => {
-    const total = sum(v), text = names.length > 1 ? `${names.map((n, k) => `${n} ${v[k]}`).join(", ")}` : unit(total);
-    return `<div class="col" tabindex="0" role="img" aria-label="${esc(`${week}: ${text}`)}" data-tip="${esc(`${week} · ${text}`)}"><span class="stack" style="height:${(total / max * 100).toFixed(2)}%">${label.includes(i) ? `<b>${num(total)}</b>` : ""}${v.map((n, k) => n ? `<i class="s${k + 1}" style="flex:${n}"></i>` : "").join("")}</span><em>${week}</em></div>`;
+// One dot per ledger entry, four to a row, stacked by week.
+function dots(t) {
+  const { names, gap, gapLink } = t.records;
+  const weeks = d.weekly.map(([week, ...v]) => {
+    const n = v.reduce((a, b) => a + b, 0), order = [2, 1, 0].flatMap((k) => Array(v[k]).fill(`<i class="s${k + 1}"></i>`));
+    const text = `${week} · ${names.map((x, k) => `${x} ${v[k]}`).join(", ")}`;
+    return `<div class="week tipped" tabindex="0" role="img" aria-label="${esc(text)}" data-tip="${esc(text)}"><div>${"<i></i>".repeat((4 - n % 4) % 4)}${order.join("")}</div><b>${n}</b><em>${week}</em></div>`;
   }).join("");
-  return `<figure class="chart"><figcaption><b>${title}</b>${note ? `<span>${note}</span>` : ""}</figcaption>${names.length > 1 ? legend(names) : ""}
-<div class="plot"><div class="lines" aria-hidden="true">${lines.map((n) => `<i style="bottom:${(n / max * 100).toFixed(2)}%"><b>${num(n)}</b></i>`).join("")}</div>${mark}<div class="cols">${cols}</div></div>
-${table(t.table, [t.week, ...names], rows)}</figure>`;
+  return `<figure class="dots" id="dots">${legend(names, d.entry)}<div class="weeks">${weeks}</div><p class="gap">${gap} <a href="#gap">${gapLink}</a></p>${table(t, [t.week, ...names], d.weekly)}</figure>`;
 }
+
 // Horizontal bars, with an optional named limit.
-function bars({ title, note, rows, max, limit }) {
-  return `<figure class="chart bars"><figcaption><b>${title}</b>${note ? `<span>${note}</span>` : ""}</figcaption><div class="rows"${limit ? ` style="--limit:${(limit.at / max * 100).toFixed(2)}%"` : ""}>${limit ? `<p class="limit"><span>${limit.text}</span></p>` : ""}${rows.map(([name, value, text, cls = "s1"]) => `<div class="row"><span>${name}</span><div class="track"><i class="${cls}" style="width:${(value / max * 100).toFixed(2)}%"></i></div><b>${text}</b></div>`).join("")}</div></figure>`;
+const bars = ({ title, max, rows, limit }) => `<figure class="bars"><figcaption>${title}</figcaption>${limit ? `<p class="limit" style="--at:${limit.at / max}"><span>${limit.text}</span></p>` : ""}${rows.map(([name, value, text, cls]) => `<div class="bar"><span>${name}</span><div><i class="${cls}" style="width:${pct(value / max * 100)}"></i><b>${text}</b></div></div>`).join("")}</figure>`;
+
+const caseChart = {
+  egress: (t) => `<figure class="bars"><figcaption>${t.egress.title}</figcaption><div class="over"><i class="s1" style="flex:${d.egress.limit}">${t.egress.limit}</i><i class="s2" style="flex:${d.egress.used - d.egress.limit}">${t.egress.over}</i></div></figure>`
+    + bars({ title: t.refetch.title, max: 72, rows: [[t.before, d.refetch[0], t.refetch.times(d.refetch[0]), "s0"], [t.after, d.refetch[1], t.refetch.times(d.refetch[1]), "s1"]] }),
+  size: (t) => bars({ title: t.size.title, max: 460, limit: { at: d.webPackage.limit, text: t.size.limit }, rows: [[t.before, d.webPackage.before, `${d.webPackage.before}MiB`, "s0"], [t.after, d.webPackage.after, `${d.webPackage.after}MiB`, "s1 in"]] }),
+  logs: (t) => bars({ title: t.logs.title, max: 266, rows: [[t.before, d.dbSize[0], `${d.dbSize[0]}MB`, "s0"], [t.after, d.dbSize[1], `${d.dbSize[1]}MB`, "s1"]] }),
+};
+
+function commitStrip(t) {
+  const names = ["Codex", "Claude Code", t.making.mine];
+  return `<figure id="commits"><figcaption>${t.making.commits}</figcaption>${legend(names, d.commitTotals)}<div class="strip" role="img" aria-label="${esc(names.map((n, i) => `${n} ${d.commitTotals[i]}`).join(", "))}">${[...commitOrder].map((c) => `<i class="s${"xcm".indexOf(c) + 1}"></i>`).join("")}</div></figure>`;
 }
-// One tall bar split into parts, each named underneath.
-const share = ({ parts, total, cls = "" }) => `<div class="share ${cls}"><div class="whole" aria-hidden="true">${parts.map(([, n], i) => `<i class="s${i + 1}" style="flex:${n}"></i>`).join("")}</div><ul>${parts.map(([name, n, text], i) => `<li><i class="s${i + 1}"></i><b>${Math.round(n / total * 100)}%</b><span>${name}<br>${text}</span></li>`).join("")}</ul></div>`;
+
+function testLine(t) {
+  const day = (s) => Date.UTC(2026, ...s.split("/").map((n, i) => n - (i ? 0 : 1))), first = day(d.testFiles[0][0]), last = day(d.testFiles.at(-1)[0]), max = 240;
+  const at = d.testFiles.map(([w, n]) => [(day(w) - first) / (last - first) * 100, 100 - n / max * 100, w, n]);
+  const line = at.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" ");
+  return `<figure id="tests"><figcaption>${t.making.tests}</figcaption><div class="line"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 ${line} 100,100"/><polyline points="${line}"/></svg>${at.map(([x, y, w, n], i) => `<span class="tipped" tabindex="0" role="img" aria-label="${w}: ${n}" data-tip="${w} · ${n}" style="left:${pct(x)};top:${pct(y)}">${i === 0 || i === at.length - 1 ? `<b>${n}</b>` : ""}</span>`).join("")}</div><p class="ends"><span>${d.testFiles[0][0]}</span><span>${d.testFiles.at(-1)[0]}</span></p></figure>`;
+}
+
+function treemap(t) {
+  const cell = (i) => `<div class="cell c${i}" style="flex:${d.lines[i]}"><span>${t.making.lineNames[i]}</span><b>${num(d.lines[i])}</b></div>`, [, , c, s, a, q] = d.lines;
+  return `<figure id="lines"><figcaption>${t.making.lines}</figcaption><div class="tree">${cell(0)}${cell(1)}<div class="stack" style="flex:${c + s + a + q}">${cell(2)}<div class="side" style="flex:${s + a + q}">${cell(3)}<div class="stack" style="flex:${a + q}">${cell(4)}${cell(5)}</div></div></div></div></figure>`;
+}
 
 function page(t) {
-  const up = t.dir ? "../" : "", here = d.site + t.dir, file = (f) => `${d.repo}/blob/main/${f}`, all = sum(d.entry);
-  const shot = (f, i, cls = "") => `<figure class="${cls}"><div class="phone"><img loading="lazy" src="${up}img/${f}.webp" width="618" height="1338" alt="${esc(t.shots[i][2])}"></div><figcaption><b>${t.shots[i][0]}</b>${t.shots[i][1]}</figcaption></figure>`;
-  const code = (f) => f ? `<p class="code"><a href="${file(f)}">${t.code}</a></p>` : "";
-  const caseChart = {
-    egress: bars({ title: t.egress.title, note: t.egress.note, max: 16.5, limit: { at: d.egress.limit, text: t.egress.limit }, rows: [[t.egress.row, d.egress.used, `${d.egress.used}GB`]] })
-      + bars({ title: t.refetch.title, note: t.refetch.note, max: 66, rows: [[t.before, d.refetch[0], t.times(d.refetch[0])], [t.after, d.refetch[1], t.times(d.refetch[1])]] }),
-    size: bars({ title: t.size.title, max: 380, limit: { at: d.webPackage.limit, text: t.size.limit }, rows: [[t.before, d.webPackage.before, `${d.webPackage.before}MiB`], [t.after, d.webPackage.after, `${d.webPackage.after}MiB`]] }),
-    logs: bars({ title: t.logs.title, max: 235, rows: [[t.before, d.dbSize[0], `${d.dbSize[0]}MB`], [t.after, d.dbSize[1], `${d.dbSize[1]}MB`]] }),
+  const up = t.dir ? "../" : "", here = d.site + t.dir, img = (f) => `${up}img/${f}.webp`;
+  const scene = (s, i) => {
+    const name = ["expenses", "career", "calendar", "analysis"][i];
+    return `<section class="scene"><div class="say"><h2>${s.h}</h2>${ps(s.p)}${s.krw ? `<div class="won"><div aria-hidden="true"><i class="s1" style="flex:${d.ledger.all - d.ledger.krw}"></i><i class="s3" style="flex:${d.ledger.krw}"></i></div><ul><li>${t.krw.jpy} <b>${t.count(d.ledger.all - d.ledger.krw)}</b></li><li>${t.krw.krw} <b>${t.count(d.ledger.krw)}</b></li></ul><p>${t.krw.text}</p></div>` : ""}</div>
+<figure class="art" style="background-image:url(${img(`art-${name}`)})"><img loading="lazy" src="${img(name)}" width="618" height="1338" alt="${esc(s.alt)}"></figure></section>`;
   };
   return `<!doctype html>
-<html lang="${t.lang}" data-world="rezero">
+<html lang="${t.lang}" data-world="your_name">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -59,99 +78,74 @@ ${langs.map((l) => `<link rel="alternate" hreflang="${l.lang}" href="${d.site}${
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="600">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2366428c'/%3E%3Cpath d='M9 8v16M23 8v16M9 16h14' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${t.fonts}&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%232b62f0'/%3E%3Cpath d='M11 9v14M21 9v14M11 16h10' stroke='white' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+${t.lang === "ko" ? `<link rel="preload" href="${up}fonts/seed-bold.woff2" as="font" type="font/woff2" crossorigin>` : `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&display=swap">`}
 <link rel="stylesheet" href="${up}style.css">
 </head>
 <body>
-<a class="skip" href="#screens">${t.skip}</a>
-<header class="top wrap">
-  <a class="mark" href="#top">Jiseop <span>Life Hub</span></a>
-  <nav aria-label="${t.navLabel}">${t.nav.map(([id, name]) => `<a href="#${id}">${name}</a>`).join("")}<a href="${d.repo}">GitHub</a></nav>
-  <p class="langs">${langs.map((l) => l === t ? `<b aria-current="true">${l.name}</b>` : `<a href="${up}${l.dir || (up ? "" : "./")}" lang="${l.lang}" hreflang="${l.lang}">${l.name}</a>`).join("")}</p>
-</header>
-
-<main id="top">
-<section class="hero wrap">
-  <div class="hero-text">
+<a class="skip" href="#main">${t.skip}</a>
+<header class="top"><b>${t.by}</b><nav><a href="${d.repo}">GitHub</a>${langs.map((l) => l === t ? `<span aria-current="true">${l.name}</span>` : `<a href="${up}${l.dir || (up ? "" : "./")}" lang="${l.lang}" hreflang="${l.lang}">${l.name}</a>`).join("")}</nav></header>
+<main id="main">
+<section class="hero">
+  <div class="say">
     <h1>${t.h1}</h1>
-    <p class="lead">${t.lead}</p>
-    <p class="by">${t.by}</p>
-    <fieldset class="worlds">
-      <legend>${t.pick}</legend>
-      ${t.worlds.map(([id, name], i) => `<label><input type="radio" name="world" value="${id}"${i ? "" : " checked"}><span>${name}</span></label>`).join("\n      ")}
-    </fieldset>
+    ${ps(t.lead)}
+    <fieldset class="worlds"><legend>${t.pick}</legend>${t.worlds.map(([id, name], i) => `<label><input type="radio" name="world" value="${id}"${i ? "" : " checked"}><i style="background-image:url(${img(`home-${id}`)})"></i><span>${name}</span></label>`).join("")}</fieldset>
     <p class="fine">${t.fiction}</p>
   </div>
-  <div class="phone" id="hero-phone"><img src="${up}img/home-rezero.webp" width="824" height="1784" data-dir="${up}img/" data-alt="${esc(t.homeAlt)}" alt="${esc(t.homeAlt.replace("{}", t.worlds[0][1]))}"></div>
-</section>
-<dl class="facts wrap">${t.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
-
-<section id="why" class="band"><div class="wrap">
-  <h2>${t.why.h}</h2>
-  <p class="intro">${t.why.p}</p>
-  <div class="scroll"><table class="swap"><thead><tr><th scope="col">${t.why.before}</th><th scope="col">${t.why.after}</th></tr></thead><tbody>${t.why.rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</tbody></table></div>
-  <div class="split wide"><div><h3>${t.why.krwH}</h3><p>${t.why.krwP}</p></div>${share({ total: d.ledger.all, parts: [[t.why.jpy, d.ledger.all - d.ledger.krw, t.count(d.ledger.all - d.ledger.krw)], [t.why.krw, d.ledger.krw, t.count(d.ledger.krw)]] })}</div>
-</div></section>
-
-<section id="screens" class="wrap">
-  <h2>${t.screensH}</h2>
-  <div class="shots">${["expenses", "career", "calendar"].map((f, i) => shot(f, i)).join("")}</div>
-  <div class="shots two"><figure><img class="desk" loading="lazy" src="${up}img/desktop.webp" width="1500" height="1453" alt="${esc(t.shots[4][2])}"><figcaption><b>${t.shots[4][0]}</b>${t.shots[4][1]}</figcaption></figure>${shot("analysis", 3)}</div>
+  <figure class="art" id="hero-art" style="background-image:url(${img("art-your_name")})"><img src="${img("home-your_name")}" width="824" height="1784" data-dir="${up}img/" data-alt="${esc(t.homeAlt)}" alt="${esc(t.homeAlt.replace("{}", t.worlds[0][1]))}"></figure>
 </section>
 
-<section id="auto" class="band"><div class="wrap">
-  <h2>${t.demo.h}</h2>
-  <p class="intro">${t.demo.p}</p>
-  <div class="demo" id="demo">
-    <ol>${t.demo.rows.map(([app, text, rule, entry, yen]) => `<li${yen ? ` data-yen="${yen}"` : ""}><div class="note"><small>${app}</small>${text}</div><div class="rule${entry ? "" : " none"}"><small>${rule}</small>${entry || t.demo.none}</div></li>`).join("")}</ol>
-    <p class="total"><span>${t.demo.total}</span><b>¥640</b><button type="button" hidden>${t.demo.again}</button></p>
+${t.scenes.map(scene).join("\n")}
+
+<figure class="desk"><img loading="lazy" src="${img("desktop")}" width="1500" height="1453" alt="${esc(t.desk.alt)}"><figcaption>${t.desk.text}</figcaption></figure>
+
+<section class="part">
+  <div class="say"><h2>${t.demo.h}</h2><p>${t.demo.p}</p></div>
+  <div class="demo" id="demo" style="--bg:url(${img("art-oregairu")})">
+    <ol>${t.demo.rows.map(([app, text, name, what, money, yen]) => `<li${yen ? ` data-yen="${yen}"` : ""}><div class="note"><small>${app}</small>${text}</div><div class="entry${yen ? "" : " off"}"><span>${name}${what ? `<small>${what}</small>` : ""}</span>${money ? `<b>${money}</b>` : ""}</div></li>`).join("")}</ol>
+    <p class="total"><button type="button" hidden>${t.demo.again}</button><span>${t.demo.total}</span><b>¥640</b></p>
   </div>
-  <h3 class="sub">${t.rulesH}</h3>
-  <div class="three">${t.rules.map(([h, p]) => `<div><h4>${h}</h4><p>${p}</p></div>`).join("")}</div>
-  <h3 class="sub" id="flow">${t.flowH}</h3>
-  <ol class="flows">${t.flows.map(([name, ...steps]) => `<li><b>${name}</b>${steps.map(([tech, text]) => `<span><i>${tech}</i>${text}</span>`).join("")}</li>`).join("")}</ol>
-  <h3 class="sub">${t.dayH}</h3>
-  <p class="intro">${t.dayP}</p>
-  <ul class="day" id="day"><li class="hours" aria-hidden="true"><span></span><div>${[0, 6, 12, 18, 24].map((h) => `<i style="left:${h / 24 * 100}%">${h}</i>`).join("")}</div></li>${t.day.map(([time, text, from, to]) => `<li><p><b>${time}</b>${text}</p><div aria-hidden="true"><i${to ? "" : ` class="dot"`} style="left:${(from / 24 * 100).toFixed(2)}%${to ? `;width:${((to - from) / 24 * 100).toFixed(2)}%` : ""}"></i></div></li>`).join("")}</ul>
-</div></section>
-
-<section id="numbers" class="wrap">
-  <h2>${t.numbers.h}</h2>
-  <p class="intro">${t.numbers.p}</p>
-  <div id="entry">${share({ cls: "big", total: all, parts: d.entry.map((n, i) => [t.entry[i], n, t.count(n)]) })}</div>
-  <div id="weekly">${columns(t, { title: t.weekly.title, note: t.weekly.note, names: t.entry, rows: d.weekly, max: 60, step: 20, label: [3], mark: `<p class="gap">${t.weekly.gap}</p>` })}</div>
-  <dl class="stats">${t.stats.map(([n, p]) => `<div><dt>${n}</dt><dd>${p}</dd></div>`).join("")}</dl>
-  <p class="aside"><b>${t.unmeasuredH}</b>${t.unmeasured}</p>
+  <div class="say pair">${ps(t.demo.after)}</div>
 </section>
 
-<section id="cases" class="band"><div class="wrap">
+<section class="part sky"><div>
+  <div class="say"><h2>${t.records.h}</h2><p>${t.records.p}</p></div>
+  ${dots(t)}
+  <div class="say"><p>${t.records.after}</p></div>
+</div></section>
+
+<section class="part"><div class="night" style="--bg:url(${img("art-night")})">
+  <div class="say"><h2>${t.night.h}</h2><p>${t.night.p}</p></div>
+  <ul><li class="hours" aria-hidden="true"><p></p><div>${[0, 6, 12, 18, 24].map((h) => `<i style="left:${h / 24 * 100}%">${h}</i>`).join("")}</div></li>${t.night.rows.map(([time, text, from, to]) => `<li><p><b>${time}</b>${text}</p><div aria-hidden="true"><i${to ? "" : ` class="dot"`} style="left:${pct(from / 24 * 100)}${to ? `;width:${pct((to - from) / 24 * 100)}` : ""}"></i></div></li>`).join("")}</ul>
+</div></section>
+
+<section class="part">
   <h2>${t.casesH}</h2>
-  ${t.cases.map((c) => `<article class="case"${c.chart ? ` id="case-${c.chart}"` : ""}><div><h3>${c.h}</h3>${c.chart ? caseChart[c.chart] : ""}</div><div><dl>${c.dl.map((x, i) => `<dt>${t.dt[i]}</dt><dd>${x}</dd>`).join("")}</dl>${code(c.code)}</div></article>`).join("\n  ")}
-</div></section>
-
-<section id="work" class="wrap">
-  <h2>${t.work.h}</h2>
-  <p class="intro">${t.work.p}</p>
-  <div class="split">${t.work.roles.map(([h, items]) => `<div><h3>${h}</h3><ul class="plain">${items.map((x) => `<li>${x}</li>`).join("")}</ul></div>`).join("")}</div>
-  <div class="split charts"><div id="commits">${columns(t, { title: t.commits.title, note: t.commits.note(d.commitTotals), names: ["Codex", "Claude Code", t.commits.me], rows: d.commits, max: 120, step: 30, label: [6] })}</div>
-  <div id="tests">${columns(t, { title: t.tests.title, note: t.tests.note, names: [t.tests.name], rows: d.testFiles, max: 240, step: 60, unit: t.files, label: [0, 10] })}</div></div>
-  <div class="split charts"><div id="lines">${bars({ title: t.lines.title, note: t.lines.note, max: 34000, rows: d.lines.map((n, i) => [t.lines.names[i], n, num(n)]) })}</div>
-  <div><h3>${t.checksH}</h3><dl class="checks">${t.checks.map(([n, p]) => `<div><dt>${n}</dt><dd>${p}</dd></div>`).join("")}</dl></div></div>
+  ${t.cases.map((c) => `<article class="case" id="${c.id}"><h3>${c.h}</h3><div class="say">${ps(c.p)}${c.chart ? caseChart[c.chart](t) : ""}${c.code ? `<p><a href="${d.repo}/blob/main/${c.code}">${t.code}</a></p>` : ""}</div></article>`).join("\n  ")}
 </section>
 
-<section id="next" class="band"><div class="wrap split">
-  <div><h2>${t.nextH}</h2></div><ul class="plain">${t.next.map((x) => `<li>${x}</li>`).join("")}</ul>
-</div></section>
+<section class="part" id="making">
+  <div class="say"><h2>${t.making.h}</h2>${ps(t.making.p)}</div>
+  ${commitStrip(t)}
+  <div class="duo">${testLine(t)}${treemap(t)}</div>
+  <div class="say"><p>${t.making.checks}</p></div>
+</section>
+
+<section class="part">
+  <h2>${t.flow.h}</h2>
+  <div class="flow" id="flow"><ul>${t.flow.ins.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join("")}</ul><div class="hub"><b>${t.flow.mid[0]}</b><p>${t.flow.mid[1]}</p></div><ul>${t.flow.outs.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join("")}</ul></div>
+</section>
+
+<section class="part last"><h2>${t.nextH}</h2><ul class="say">${t.next.map((x) => `<li>${x}</li>`).join("")}</ul></section>
 </main>
 
-<footer class="wrap">
-  <p>${t.foot} <a href="${d.repo}/tree/main/samples">${t.footLink}</a></p>
+<footer><div>
+  <p>${t.foot} <a href="${d.repo}">${t.footLink}</a></p>
   <p class="fine">${t.source}</p>
   <p class="fine">${t.rights}</p>
-</footer>
+</div></footer>
 <div class="tip" role="status" hidden></div>
 <script src="${up}page.js"></script>
 </body>

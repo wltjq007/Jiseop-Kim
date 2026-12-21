@@ -1,18 +1,20 @@
-// Theme picker: swaps the phone screenshot and the page colours together.
-const phone = document.querySelector("#hero-phone img");
-let wanted = "rezero";
+// Theme picker: swaps the phone screenshot and the scene behind it together.
+const phone = document.querySelector("#hero-art img");
+let wanted = "your_name";
 async function show(input) {
-  const world = (wanted = input.value), next = new Image();
+  const world = (wanted = input.value), next = new Image(), art = new Image();
   next.src = `${phone.dataset.dir}home-${world}.webp`;
-  await next.decode().catch(() => {});
+  art.src = `${phone.dataset.dir}art-${world}.webp`;
+  await Promise.all([next, art].map((i) => i.decode().catch(() => {})));
   if (wanted !== world) return; // a later choice won
   phone.src = next.src;
-  phone.alt = phone.dataset.alt.replace("{}", input.nextElementSibling.textContent);
+  phone.parentElement.style.backgroundImage = `url(${art.src})`;
+  phone.alt = phone.dataset.alt.replace("{}", input.parentElement.textContent);
   document.documentElement.dataset.world = world;
 }
 document.querySelectorAll("input[name=world]").forEach((input) => {
   input.addEventListener("change", () => show(input));
-  if (input.checked && input.value !== "rezero") show(input); // the browser restored an earlier choice
+  if (input.checked && input.value !== "your_name") show(input); // the browser restored an earlier choice
 });
 
 // The four notifications. Without JavaScript the finished list is simply shown.
@@ -39,14 +41,14 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   }, { threshold: 0.5 }).observe(demo);
 }
 
-// Column values on hover, tap and keyboard focus.
+// Chart values on hover, tap and keyboard focus.
 const tip = document.querySelector(".tip");
 const hide = () => { tip.hidden = true; };
-document.querySelectorAll(".col").forEach((col) => {
+document.querySelectorAll(".tipped").forEach((col) => {
   const reveal = () => {
     tip.textContent = col.dataset.tip;
     tip.hidden = false;
-    const box = col.querySelector(".stack").getBoundingClientRect(), half = tip.offsetWidth / 2;
+    const box = col.getBoundingClientRect(), half = tip.offsetWidth / 2;
     tip.style.left = `${Math.min(Math.max(box.left + box.width / 2, half + 8), document.documentElement.clientWidth - half - 8)}px`;
     tip.style.top = `${Math.max(box.top - tip.offsetHeight - 10, 8)}px`;
   };

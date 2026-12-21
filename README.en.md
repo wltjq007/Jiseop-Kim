@@ -1,138 +1,127 @@
-![Jiseop Life Hub](docs/img/cover-en.webp)
+![I hated filling in my budget, so I made an app](docs/img/cover-en.webp)
 
-[한국어](README.md) · [日本語](README.ja.md) · **English**
+[한국어](README.md) / [日本語](README.ja.md) / **English**
 
-# About 90 seconds after I pay, the ledger is already written
+# I hated filling in my budget, so I made an app
 
-Life Hub is a personal app that keeps my spending and my job search in one place and removes the typing. It began with my own trouble: living in Japan, looking for a job, and paying in two currencies. I use it every day and keep fixing it.
+Hi, I’m Jiseop Kim. I live in Japan and I’m looking for a job here.
 
-**[See it on the website](https://wltjq007.github.io/Jiseop-Kim/en/)** · Switch themes and look up each figure in the charts.
+Life Hub reads my payment notifications and keeps the budget for me. It also reminds me when applications are due. I’ve used it every day since October 2026, and I keep fixing it as I go.
 
-| Form | Period | My part | Built with |
+**[See the website](https://wltjq007.github.io/Jiseop-Kim/en/)**. You can switch themes and look up the numbers in each chart.
+
+> This repository is an introduction. It has the screens, the structure and some of the code; the full code is private. The app is in Korean, and every company, amount and date on the screens is made up.
+
+## Screens
+
+| Can I still spend this month? | Which application is most urgent? | Job deadlines and my interviews, on one calendar | What changed since last month? |
 | --- | --- | --- | --- |
-| Android app, web app, five home screen widgets | In daily use since October 2026 | Planning, requirements, screen structure, testing, operation (solo) | Generative AI, Next.js, Supabase, Capacitor |
+| <img src="docs/img/expenses.webp" width="220" alt="Spending screen in the Your Name theme: 88,280 yen spent this month, 31,720 yen left, and a pie chart by category"> | <img src="docs/img/career.webp" width="220" alt="Career screen in the Yorushika theme, with tomorrow’s online test shown as the thing to do now"> | <img src="docs/img/calendar.webp" width="220" alt="Calendar screen in the Oregairu theme, with a week of deadlines and tests listed by day"> | <img src="docs/img/analysis.webp" width="220" alt="Income and spending screen in the Re:Zero theme, with monthly bars and a breakdown by category"> |
 
-> This repository is a showcase. It holds screens, structure and sample code; the full code is private. The app’s interface is in Korean, and every company, amount and event on the screens is made up.
+I copied every email from recruiters into Excel. Now I tell ChatGPT, it goes into the app, and the one thing that can’t wait moves to the top.
 
-## 311 of 323 records never needed the input screen
+My application essays and interview answers are in here too. There are 99 of them so far.
 
-These are all the records added to the ledger between October 8, 2026, when automatic recording began, and December 21, split by how they came in.
+Of the 463 entries in my budget, 164 are in Korean won. An app that only handles yen would miss all of those. Mine keeps won as won and converts only the total to yen.
 
-![Records added to the ledger each week](docs/img/weekly-en.webp)
+![Home screens in six themes](docs/img/themes-strip.webp)
 
-| Automatic, from notifications | Told to the AI in text or photos | Typed in, and other |
-| ---: | ---: | ---: |
-| 246 records (76%) | 65 records (20%) | 12 records (4%) |
+Pick a theme and the colours and art change together. These are six of the eight.
 
-- **83 seconds** · Median time from payment to record
-- **132** · Notifications recognised as the same payment and not counted twice
-- **565** · Postings collected from the official pages of 377 companies
-- **99** · Application and interview answers saved for reuse
+## 323 entries in two and a half months
 
-I have not measured the time saved, how often the category is right, or how other people would find the app.
+Each dot is one entry. 311 came in through a notification or ChatGPT, and 12 came in some other way.
 
-## Each screen answers one question
+![No notifications from 20 to 30 November](docs/img/dots-en.webp)
 
-| How much more can I spend this month? | What should I do first? | What’s on this week? |
-| --- | --- | --- |
-| <img src="docs/img/expenses.webp" width="260" alt="Spending screen in the Your Name theme. 88,280 yen spent this month, 31,720 yen left, with a donut chart by category"> | <img src="docs/img/career.webp" width="260" alt="Career screen in the Yorushika theme. Tomorrow's web test is shown as the thing to do now"> | <img src="docs/img/calendar.webp" width="260" alt="Calendar screen in the Oregairu theme. A week of deadlines and tests, day by day"> |
-| It leads with the share of the budget used and what is left, then breaks spending down by category. | It picks the single most urgent item across all my applications and puts it on top. | Posting deadlines sit alongside my own interviews and tests. Each posting shows whether it was confirmed on the official page. |
+The median time from paying to being recorded was 83 seconds. The app skipped 132 notifications as duplicates. I haven’t measured how much time it saves me or how often the categories are right.
 
-There are eight themes, each with its own colours and art. Six are shown here.
+## Copy the notifications as they are, and the budget is wrong
 
-![Home screens in six themes](docs/img/themes.webp)
+One payment can send two notifications, and topping up a balance isn’t spending. Here is what the app does with four of them.
 
-<details>
-<summary>The same screens on a computer</summary>
+![Copy the notifications as they are, and the budget is wrong](docs/img/demo-en.webp)
 
-<img src="docs/img/desktop.webp" width="720" alt="Home screen in the Your Name theme at desktop width, with a city at dusk on both sides">
+When two notifications arrive, the app keeps the one with the shop’s name. It doesn’t matter which came first.
 
-</details>
+Convenience stores and online shops stay “uncategorised”, because there’s no way to know what I bought. Fixing a wrong category turned out to be more work than typing it in.
 
-## Structure
+## Where I got stuck
 
-![Records travel along four paths](docs/img/flow-en.webp)
+### The free plan covers 5GB. I used 15.65GB
 
-| Part | Built with |
+Every two minutes the server was reading 5,350 rows of job history from the beginning. The app was also downloading the whole list of openings again every minute.
+
+Now the server checks only unfinished jobs, every ten minutes. The app downloads the list once a day, and again if an opening changes. Tests confirm that the app makes fewer requests, but I’m still measuring a full month.
+
+Code: [availability-store.mjs](samples/lib/availability-store.mjs), [test](samples/tests/availability-store.test.mjs)
+
+### Automatic entries stopped for 11 days
+
+From 20 to 30 November not a single payment notification reached the server. The app didn’t tell me it had stopped.
+
+I told ChatGPT what I spent and it went in that way. Notifications came back on 1 December. I still haven’t built the part that warns me when they go quiet for a few days.
+
+### The website was too big to publish
+
+Old theme art and fonts I no longer used were still in the web package. I found 1,182 files that no web screen asks for and left them out of the web version only. The originals are still there.
+
+Afterwards I opened screens in each theme 328 times. No pictures were missing.
+
+### Over 40% of the database was job logs
+
+Every server job leaves a log when it runs, and nothing was deleting them. Now only seven days are kept, and older ones go every day.
+
+The free storage should now last about 13 months. Before that it was about four.
+
+### The link in the email didn’t sign me in
+
+The website sits behind a ChatGPT sign-in. If the mail app opened my link in a different browser, the sign-in details in the address got lost on the way.
+
+So I added a box where I can paste the link into the browser I was already using. It refuses addresses from other sites. I checked 11 sign-in and offline items against a mock server.
+
+Code: [web-login-link.ts](samples/lib/web-login-link.ts), [test](samples/tests/web-login-link.test.mjs)
+
+## I wrote the code with AI
+
+I studied economics, not programming. AI wrote the screens, the server code and the tests, and helped me track down errors.
+
+I decided what to build, what each screen shows first and how far the automation goes. Using it every day, finding what’s wrong and deciding how it should be fixed is my part too.
+
+![All 349 commits, in order](docs/img/commits-en.webp)
+
+Before putting version 0.4.40 on the web, I ran 2,121 unit tests and opened 192 screen combinations at phone and computer widths to look for anything cut off or overlapping.
+
+## How it fits together
+
+![Supabase. 12 Edge Functions read the amount and shop and remove duplicates. Entries are stored in PostgreSQL, where only I can read mine (RLS).](docs/img/flow-en.webp)
+
+| Built with |  |
 | --- | --- |
 | Screens | Next.js 15, React 19, TypeScript |
-| Android | Capacitor 8, Java (five widgets, payment notifications, push) |
-| Server | Supabase: PostgreSQL, row-level security, 12 Edge Functions, Cron |
-| ChatGPT | MCP server on a Worker, 6 tools |
+| Android | Capacitor 8, Java |
+| Server | Supabase (PostgreSQL, RLS, 12 Edge Functions, Cron) |
+| ChatGPT | MCP server on a Worker |
 | Tests | Node’s built-in test runner, Playwright, PGlite |
 
-### Rules the automation follows
+## What’s still missing
 
-- **The surer notification wins, not the first** · One payment can trigger two notifications. The approval notice that names the shop takes priority, whatever the order.
-- **Moving money is not spending** · Top-ups, transfers and currency exchange are recorded separately from spending.
-- **Unknown stays unknown** · Convenience stores and online malls sell everything, so they stay “uncategorised”. A wrong guess takes more work than typing.
+- A warning from the app when payment notifications stop for a few days
+- Watching someone else use it for the first time, to see where they get lost
+- Measuring how often the categories are right and how much time it saves
 
-## Five problems that stopped me
-
-### 1. I used 15.65GB in a month on a 5GB free plan
-
-- **Cause:** Every two minutes, a server job reread all 5,350 rows of its own processing history. The app also downloaded the whole posting list again every 60 seconds and on every return to the screen.
-- **Fix:** The server job now reads only unfinished work, every 10 minutes. The app downloads the list once a day, shares it between screens, and fetches again only when a posting changes.
-- **Result:** A test that simulates the passing of time confirmed the app’s request count. A full month of real usage after the fix is still being measured.
-- **Code:** [availability-store.mjs](samples/lib/availability-store.mjs) ([test](samples/tests/availability-store.test.mjs))
-
-### 2. Automatic recording stopped for 11 days, and I didn’t notice right away
-
-- **Cause:** From November 20 to 30, not one payment notification reached the server. The app gave no sign of it.
-- **Fix:** I kept recording by telling the AI, and automatic recording resumed on December 1.
-- **Result:** Having more than one way in paid off. An alert for “nothing is arriving” is on my list of next steps.
-
-### 3. The web package was over the size limit
-
-- **Cause:** Old theme art and duplicate fonts that nothing used were still in the web package.
-- **Fix:** I traced the code to find 1,182 files no web screen asks for, and left them out of the web package only. The originals were kept.
-- **Result:** It went live at 243MiB. Opening screens 328 times across the themes showed no missing image.
-
-### 4. Over 40% of the database was job logs
-
-- **Cause:** Every run of a scheduled job left a log entry, and nothing removed them.
-- **Fix:** Only the last seven days are kept now, with a daily automatic cleanup.
-- **Result:** The database went from 206MB to 120MB. The free space was expected to run out in about 4 months; now it is about 13.
-
-### 5. The email link didn’t sign me in on the web
-
-- **Cause:** The site sits behind a ChatGPT sign-in. When the mail app opened the link in another browser, the sign-in details in the address were lost on the way through.
-- **Fix:** I added a field for pasting the link into the browser already in use. It refuses addresses from other services and other kinds of links.
-- **Result:** All 11 sign-in and offline checks passed on a mock server.
-- **Code:** [web-login-link.ts](samples/lib/web-login-link.ts) ([test](samples/tests/web-login-link.test.mjs))
-
-## AI writes the code. I make the decisions
-
-I majored in economics, not programming. So I put my time into deciding what to solve and what counts as done.
-
-| What I did | What generative AI did |
-| --- | --- |
-| Turned everyday trouble into requirements | Wrote the code for screens and processing |
-| Chose what each screen shows, and in what order | Connected the database and notifications |
-| Drew the line between what to automate and what not to | Investigated possible causes of errors |
-| Used it with real data, found errors and set the conditions for fixing them | Wrote the automated tests |
-
-<p><img src="docs/img/commits-en.webp" width="49%" alt="Commits per week. 349 in total: Codex 189, Claude Code 157, myself 3"> <img src="docs/img/tests-en.webp" width="49%" alt="Number of test files. From 15 to 222 in a little over two months"></p>
-
-### Checked before release
-
-- **2,121** · Unit tests, all passed
-- **192** · Screen combinations with no overflow, overlap or errors: 6 screens, phone and desktop widths, 8 themes, signed in and out
-- **328** · Screen openings with no missing image
-- **11** · Sign-in and offline checks, all passed (mock server)
-
-## Run the sample code
+## Running the code
 
 ```sh
 npm test
 ```
 
-With Node 22.18 or later there is nothing to install. `npm run build` regenerates the web pages and READMEs from the text and figures in `site/`.
+With Node 22.18 or later there’s nothing to install. `npm run build` rebuilds the web pages and READMEs from the text and numbers in `site/`.
 
-## How the figures were counted
+## How I counted
 
-Ledger, posting and job figures were counted in the app’s database on December 21, 2026. Record counts include transfers and top-ups. Payment times arrive by the minute, so 83 seconds is slightly longer than the real figure. Commits, test files and lines of code were counted in the private repository at version 0.4.40 (December 12, 2026).
+Figures for the budget, openings and server jobs were counted in the app’s database on 21 December 2026. Transfers and top-ups count as entries. Payment times arrive to the minute, so 83 seconds is slightly longer than the real figure. Commits, tests and lines of code were counted in the private repository at version 0.4.40, 12 December 2026.
 
 ## Rights
 
-The characters and works in the themes belong to their respective owners. This is a personal project with no connection to them. Please ask before reusing the code or screens.
+The characters and works in the themes belong to their respective owners. This app is for my own use and has no connection with them. Please ask me before using the code or screens.
