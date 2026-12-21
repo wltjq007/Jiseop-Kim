@@ -1,0 +1,12 @@
+{
+  "name": "jiseop-life-hub-portfolio",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node site/build.mjs",
+    "test": "node --test samples/tests/*.test.mjs"
+  }
+}
