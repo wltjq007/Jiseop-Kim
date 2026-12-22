@@ -9,14 +9,33 @@ export default {
   worlds: [["your_name", "Your Name"], ["rezero", "Re:Zero"], ["oregairu", "Oregairu"], ["yorushika", "Yorushika"], ["aimyon", "Aimyon"], ["tower_of_god", "Tower of God"]],
   fiction: "The app is in Korean, and every company, amount and date on these screens is made up. There are two more themes in the app.",
   homeAlt: "Home screen in the {} theme, with a job closing soon, the budget left and a to-do list",
+  brief: {
+    h: "The 30-second version",
+    rows: [["Problem", "I had to open each card and payment app separately, and copy recruiters’ emails into Excel."], ["What I did", "I planned it alone: what to build, what each screen shows first, and what to fix after using it. AI wrote the code."], ["Result", "In two and a half months, 311 of 323 budget entries (96%) came in through a notification or ChatGPT."]],
+    stats: [["96%", "recorded by notification or ChatGPT"], ["83 s", "from paying to recorded (median)"], ["132", "duplicate notifications skipped"]],
+    toc: "Jump to", links: [["screens", "Screens"], ["changed", "What I changed"], ["review", "Screen check"], ["cases", "Problems"], ["choices", "Design choices"], ["making", "Me and AI"]],
+  },
+  review: {
+    h: "I measured the screens again and found text that’s hard to read",
+    p: "The web accessibility standard (WCAG AA) asks for a contrast of at least 4.5:1 between text and background. Three places in the app fall short. On the right is how I plan to fix them; the app doesn’t have these changes yet.",
+    now: "Now", fix: "Planned",
+    items: [["brief", "Morning briefing title", "Orange text on a picture of the sky is almost invisible. It becomes dark brown.", "아침 브리핑"], ["tab", "Selected tab", "The selected tab was harder to read than the others. Light purple gets dark text.", "이번 달"], ["change", "Compared with last month", "Dark green got lost on the dark background. It becomes light green.", "▼ −¥2,600 (−2.9%)"]],
+  },
+  choices: {
+    h: "Why it’s built this way, and what it costs", got: "Good", cost: "Cost",
+    rows: [
+      ["Read payment notifications on the phone, not the bank", "Cards and mobile payments come in the same way.", "No notification means no entry. That happened with PayPay, so I added entry by photo."],
+      ["Catch late duplicate notifications in the database", "Whether I use the app or ChatGPT, the check happens in one place. Skipped entries are kept, so a mistake can be undone.", "It only compares entries from the same date, so a pair on either side of midnight gets through. The tests list this as a known limit.", "samples/sql/ledger-twin.sql"],
+      ["One codebase for the app and the website", "Fix a screen once and both change.", "Reading notifications and the widgets had to be built separately for Android, and the web package once went over its size limit."],
+      ["Download the job list only when it changes", "A screen left open went from 60 downloads an hour to 0.", "If a change signal is missed, the list can be out of date. So it downloads again when I come back after more than six hours.", "samples/lib/availability-store.mjs"],
+    ],
+  },
   scenes: [
     { h: "Can I still spend this month?", p: ["I used to open my Korean card app, my Japanese card app and my mobile payment app, then add it all up in my head. Now I only look at this screen. What’s left of the budget is right at the top."], krw: true, alt: "Spending screen in the Your Name theme: 88,280 yen spent this month, 31,720 yen left, and a pie chart by category" },
     { h: "Which application is most urgent?", p: ["I copied every email from recruiters into Excel. Now I tell ChatGPT, it goes into the app, and the one thing that can’t wait moves to the top.", "My application essays and interview answers are in here too. There are 99 of them so far."], alt: "Career screen in the Yorushika theme, with tomorrow’s online test shown as the thing to do now" },
     { h: "Job deadlines and my interviews, on one calendar", p: ["Every night the app goes through companies’ official recruiting pages and looks for new openings. So far it has found 565 at 377 companies.", "Each one also shows whether it was confirmed on the official page."], alt: "Calendar screen in the Oregairu theme, with a week of deadlines and tests listed by day" },
-    { h: "What changed since last month?", p: ["Income and spending sit side by side for each month. Scroll down and you can see which categories the money went to."], alt: "Income and spending screen in the Re:Zero theme, with monthly bars and a breakdown by category" },
   ],
   krw: { text: "Of the 463 entries in my budget, 164 are in Korean won. An app that only handles yen would miss all of those. Mine keeps won as won and converts only the total to yen.", jpy: "Yen and other", krw: "Won" },
-  desk: { text: "On a computer the theme’s background spreads out to both sides. The app and the website share the same code.", alt: "Home screen in the Your Name theme on a computer, with a city at sunset on both sides" },
   demo: {
     h: "Copy the notifications as they are, and the budget is wrong",
     p: "One payment can send two notifications, and topping up a balance isn’t spending. Here is what the app does with four of them.",
@@ -65,7 +84,7 @@ export default {
     ],
     historyH: "How it changed in two and a half months",
     history: [["10/7", "Payment notifications saved to the budget"], ["11/4", "Alerts for new openings and deadlines"], ["11/16", "Interview answers by topic, monthly bills set up automatically"], ["11/17", "Entries saved without pressing confirm"], ["11/21", "Quick entry from the home screen, by text or photo"], ["11/24", "Payments recorded by both a notification and ChatGPT counted once"], ["12/11", "A rebuilt search for openings"]],
-    tests: "Test files", lines: "What the 89,000 lines are made of", lineNames: ["Tests", "Screens", "Shared logic", "Server", "Android", "DB"],
+    tests: "Test files",
     checks: "Before putting version 0.4.40 on the web, I ran 2,121 unit tests and opened 192 screen combinations at phone and computer widths to look for anything cut off or overlapping.",
   },
   flow: {
@@ -78,7 +97,7 @@ export default {
   next: ["A warning from the app when payment notifications stop for a few days", "Watching someone else use it for the first time, to see where they get lost", "Measuring how often the categories are right and how much time it saves"],
   foot: "I’m the only one who uses this app, so there’s no demo link. Some of the code is on GitHub instead.", footLink: "See it on GitHub",
   table: "Show the numbers", week: "Week of", count: (n) => String(n),
-  source: "Figures for the budget, openings and server jobs were counted in the app’s database on 21 December 2026. Transfers and top-ups count as entries. Payment times arrive to the minute, so 83 seconds is slightly longer than the real figure. Shares by payment method use the same 323 entries, minus 11 paid in cash or other ways. Dates of changes are when they reached the database. Tests and lines of code were counted in the private repository at version 0.4.40, 12 December 2026.",
+  source: "Figures for the budget, openings and server jobs were counted in the app’s database on 21 December 2026. Transfers and top-ups count as entries. Payment times arrive to the minute, so 83 seconds is slightly longer than the real figure. Shares by payment method use the same 323 entries, minus 11 paid in cash or other ways. Dates of changes are when they reached the database. Tests were counted in the private repository at version 0.4.40, 12 December 2026.",
   rights: "The characters and works in the themes belong to their respective owners. This app is for my own use and has no connection with them.",
   readme: {
     site: "See the website", siteNote: "You can switch themes and look up the numbers in each chart.",

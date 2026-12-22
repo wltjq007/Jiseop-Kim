@@ -56,3 +56,7 @@ document.querySelectorAll(".tipped").forEach((col) => {
   for (const e of ["pointerleave", "blur"]) col.addEventListener(e, hide);
 });
 addEventListener("scroll", hide, { passive: true });
+
+// A link to a folded section opens it first.
+const unfold = () => { const el = location.hash && document.getElementById(location.hash.slice(1)); if (el?.tagName === "DETAILS") el.open = true; };
+addEventListener("hashchange", unfold); unfold();

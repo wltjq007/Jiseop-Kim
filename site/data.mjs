@@ -20,8 +20,13 @@ export const dbSize = [206, 120];
 export const testFiles = [
   ["10/5", 15], ["10/12", 50], ["10/19", 84], ["10/26", 100], ["11/2", 118], ["11/9", 122], ["11/16", 164], ["11/23", 183], ["11/30", 213], ["12/7", 214], ["12/12", 222],
 ];
-// repo: lines of code [tests, screens (TSX, CSS), shared logic, server functions, Android (Java), database (SQL)]
-export const lines = [29746, 27797, 17183, 7615, 3880, 2969];
+
+// Contrast check of the app's own screens: measured [text, background] now, and the planned pair. WCAG AA asks for 4.5.
+export const contrast = {
+  brief: [["#e89473", "#a9b3c8"], ["#5c2608", "#a8b0c4"]],
+  tab: [["#fffeff", "#d8c3ff"], ["#261b40", "#d8c3ff"]],
+  change: [["#366458", "#202737"], ["#4ade80", "#202737"]],
+};
 
 // Supabase usage page, November 2026, GB; the free plan allows 5
 export const egress = { used: 15.65, limit: 5 };

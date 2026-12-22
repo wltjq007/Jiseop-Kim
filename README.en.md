@@ -12,11 +12,19 @@ Life Hub reads my payment notifications and keeps the budget for me. It also rem
 
 > This repository is an introduction. It has the screens, the structure and some of the code; the full code is private. The app is in Korean, and every company, amount and date on the screens is made up.
 
+## The 30-second version
+
+|  |  |
+| --- | --- |
+| **Problem** | I had to open each card and payment app separately, and copy recruiters’ emails into Excel. |
+| **What I did** | I planned it alone: what to build, what each screen shows first, and what to fix after using it. AI wrote the code. |
+| **Result** | In two and a half months, 311 of 323 budget entries (96%) came in through a notification or ChatGPT. |
+
 ## Screens
 
-| Can I still spend this month? | Which application is most urgent? | Job deadlines and my interviews, on one calendar | What changed since last month? |
-| --- | --- | --- | --- |
-| <img src="docs/img/expenses.webp" width="220" alt="Spending screen in the Your Name theme: 88,280 yen spent this month, 31,720 yen left, and a pie chart by category"> | <img src="docs/img/career.webp" width="220" alt="Career screen in the Yorushika theme, with tomorrow’s online test shown as the thing to do now"> | <img src="docs/img/calendar.webp" width="220" alt="Calendar screen in the Oregairu theme, with a week of deadlines and tests listed by day"> | <img src="docs/img/analysis.webp" width="220" alt="Income and spending screen in the Re:Zero theme, with monthly bars and a breakdown by category"> |
+| Can I still spend this month? | Which application is most urgent? | Job deadlines and my interviews, on one calendar |
+| --- | --- | --- |
+| <img src="docs/img/expenses.webp" width="220" alt="Spending screen in the Your Name theme: 88,280 yen spent this month, 31,720 yen left, and a pie chart by category"> | <img src="docs/img/career.webp" width="220" alt="Career screen in the Yorushika theme, with tomorrow’s online test shown as the thing to do now"> | <img src="docs/img/calendar.webp" width="220" alt="Calendar screen in the Oregairu theme, with a week of deadlines and tests listed by day"> |
 
 I copied every email from recruiters into Excel. Now I tell ChatGPT, it goes into the app, and the one thing that can’t wait moves to the top.
 
@@ -65,6 +73,22 @@ When two notifications arrive, the app keeps the one with the shop’s name. It 
 
 Convenience stores and online shops stay “uncategorised”, because there’s no way to know what I bought. Fixing a wrong category turned out to be more work than typing it in.
 
+## What I changed after using it
+
+- **Unclear entries waited until I pressed confirm**<br>Unconfirmed ones kept being left behind, so since 17 November everything is saved straight away. I fix mistakes later.
+- **There was a widget for interview prep**<br>The text was so long that even I stopped reading it. I took it out.
+- **Interview rehearsals and statistics for each hiring stage were on the list**<br>I didn’t think I’d use them, so I didn’t build them. Instead, my answers are grouped under 12 topics that come up often in interviews.
+
+## I measured the screens again and found text that’s hard to read
+
+The web accessibility standard (WCAG AA) asks for a contrast of at least 4.5:1 between text and background. Three places in the app fall short. On the right is how I plan to fix them; the app doesn’t have these changes yet.
+
+|  | Now | Planned |
+| --- | --- | --- |
+| Morning briefing title | 1.1:1 | 5.6:1 |
+| Selected tab | 1.6:1 | 10.0:1 |
+| Compared with last month | 2.2:1 | 8.6:1 |
+
 ## Where I got stuck
 
 ### The free plan covers 5GB. I used 15.65GB
@@ -107,12 +131,6 @@ I studied economics, not programming. AI wrote the screens, the server code and 
 
 I decided what to build, what each screen shows first and how far the automation goes. Using it every day, finding what’s wrong and deciding how it should be fixed is my part too.
 
-### What I changed after using it
-
-- **Unclear entries waited until I pressed confirm**<br>Unconfirmed ones kept being left behind, so since 17 November everything is saved straight away. I fix mistakes later.
-- **There was a widget for interview prep**<br>The text was so long that even I stopped reading it. I took it out.
-- **Interview rehearsals and statistics for each hiring stage were on the list**<br>I didn’t think I’d use them, so I didn’t build them. Instead, my answers are grouped under 12 topics that come up often in interviews.
-
 ### How it changed in two and a half months
 
 - 10/7 Payment notifications saved to the budget
@@ -124,6 +142,15 @@ I decided what to build, what each screen shows first and how far the automation
 - 12/11 A rebuilt search for openings
 
 Before putting version 0.4.40 on the web, I ran 2,121 unit tests and opened 192 screen combinations at phone and computer widths to look for anything cut off or overlapping.
+
+## Why it’s built this way, and what it costs
+
+|  | Good | Cost |
+| --- | --- | --- |
+| **Read payment notifications on the phone, not the bank** | Cards and mobile payments come in the same way. | No notification means no entry. That happened with PayPay, so I added entry by photo. |
+| **Catch late duplicate notifications in the database** | Whether I use the app or ChatGPT, the check happens in one place. Skipped entries are kept, so a mistake can be undone. | It only compares entries from the same date, so a pair on either side of midnight gets through. The tests list this as a known limit. [Code](samples/sql/ledger-twin.sql), [test](samples/sql/ledger-twin.test.sql) |
+| **One codebase for the app and the website** | Fix a screen once and both change. | Reading notifications and the widgets had to be built separately for Android, and the web package once went over its size limit. |
+| **Download the job list only when it changes** | A screen left open went from 60 downloads an hour to 0. | If a change signal is missed, the list can be out of date. So it downloads again when I come back after more than six hours. [Code](samples/lib/availability-store.mjs), [test](samples/tests/availability-store.test.mjs) |
 
 ## How it fits together
 
@@ -153,7 +180,7 @@ With Node 22.18 or later there’s nothing to install. `npm run build` rebuilds 
 
 ## How I counted
 
-Figures for the budget, openings and server jobs were counted in the app’s database on 21 December 2026. Transfers and top-ups count as entries. Payment times arrive to the minute, so 83 seconds is slightly longer than the real figure. Shares by payment method use the same 323 entries, minus 11 paid in cash or other ways. Dates of changes are when they reached the database. Tests and lines of code were counted in the private repository at version 0.4.40, 12 December 2026.
+Figures for the budget, openings and server jobs were counted in the app’s database on 21 December 2026. Transfers and top-ups count as entries. Payment times arrive to the minute, so 83 seconds is slightly longer than the real figure. Shares by payment method use the same 323 entries, minus 11 paid in cash or other ways. Dates of changes are when they reached the database. Tests were counted in the private repository at version 0.4.40, 12 December 2026.
 
 ## Rights
 

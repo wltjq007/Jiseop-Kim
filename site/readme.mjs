@@ -1,7 +1,8 @@
 // Writes README.md (Korean), README.ja.md and README.en.md from the same text and figures as the page.
 import * as d from "./data.mjs";
+import { ratio } from "./contrast.mjs";
 
-const tests = { "samples/lib/availability-store.mjs": "samples/tests/availability-store.test.mjs", "samples/lib/web-login-link.ts": "samples/tests/web-login-link.test.mjs" };
+const tests = { "samples/sql/ledger-twin.sql": "samples/sql/ledger-twin.test.sql", "samples/lib/availability-store.mjs": "samples/tests/availability-store.test.mjs", "samples/lib/web-login-link.ts": "samples/tests/web-login-link.test.mjs" };
 export const readmeName = (t) => t.dir ? `README.${t.lang}.md` : "README.md";
 
 export function readme(t, langs) {
@@ -19,11 +20,17 @@ ${para(t.lead)}
 
 > ${w.note}
 
+## ${t.brief.h}
+
+${row(["", ""])}
+${row(["---", "---"])}
+${t.brief.rows.map(([a, b]) => row([`**${a}**`, b])).join("\n")}
+
 ## ${w.screens}
 
 ${row(t.scenes.map((s) => s.h))}
 ${row(t.scenes.map(() => "---"))}
-${row(["expenses", "career", "calendar", "analysis"].map((f, i) => `<img src="docs/img/${f}.webp" width="220" alt="${q(t.scenes[i].alt)}">`))}
+${row(["expenses", "career", "calendar"].map((f, i) => `<img src="docs/img/${f}.webp" width="220" alt="${q(t.scenes[i].alt)}">`))}
 
 ${para(t.scenes[1].p)}
 
@@ -61,6 +68,18 @@ ${img("demo", t.demo.h)}
 
 ${para(t.demo.after)}
 
+## ${t.making.changedH}
+
+${t.making.changed.map(([a, b]) => `- **${a}**<br>${b}`).join("\n")}
+
+## ${t.review.h}
+
+${t.review.p}
+
+${row(["", t.review.now, t.review.fix])}
+${row(["---", "---", "---"])}
+${t.review.items.map(([id, name]) => row([name, ...d.contrast[id].map(ratio)])).join("\n")}
+
 ## ${t.casesH}
 
 ${t.cases.map((c) => `### ${c.h}
@@ -71,15 +90,17 @@ ${para(c.p)}${c.code ? `\n\n${w.code}: [${c.code.split("/").pop()}](${c.code}), 
 
 ${para(t.making.p)}
 
-### ${t.making.changedH}
-
-${t.making.changed.map(([a, b]) => `- **${a}**<br>${b}`).join("\n")}
-
 ### ${t.making.historyH}
 
 ${t.making.history.map(([day, x]) => `- ${day} ${x}`).join("\n")}
 
 ${t.making.checks}
+
+## ${t.choices.h}
+
+${row(["", t.choices.got, t.choices.cost])}
+${row(["---", "---", "---"])}
+${t.choices.rows.map(([a, got, cost, code]) => row([`**${a}**`, got, cost + (code ? ` [${w.code}](${code}), [${w.test}](${tests[code]})` : "")])).join("\n")}
 
 ## ${t.flow.h}
 

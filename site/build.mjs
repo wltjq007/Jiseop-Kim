@@ -4,6 +4,7 @@ import * as d from "./data.mjs";
 import ko from "./text.ko.mjs";
 import ja from "./text.ja.mjs";
 import en from "./text.en.mjs";
+import { ratio } from "./contrast.mjs";
 import { readme, readmeName } from "./readme.mjs";
 
 const langs = [ko, ja, en];
@@ -46,16 +47,16 @@ function testLine(t) {
   return `<figure id="tests"><figcaption>${t.making.tests}</figcaption><div class="line"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 ${line} 100,100"/><polyline points="${line}"/></svg>${at.map(([x, y, w, n], i) => `<span class="tipped" tabindex="0" role="img" aria-label="${w}: ${n}" data-tip="${w} · ${n}" style="left:${pct(x)};top:${pct(y)}">${i === 0 || i === at.length - 1 ? `<b>${n}</b>` : ""}</span>`).join("")}</div><p class="ends"><span>${d.testFiles[0][0]}</span><span>${d.testFiles.at(-1)[0]}</span></p></figure>`;
 }
 
-function treemap(t) {
-  const cell = (i) => `<div class="cell c${i}" style="flex:${d.lines[i]}"><span>${t.making.lineNames[i]}</span><b>${num(d.lines[i])}</b></div>`, [, , c, s, a, q] = d.lines;
-  return `<figure id="lines"><figcaption>${t.making.lines}</figcaption><div class="tree">${cell(0)}${cell(1)}<div class="stack" style="flex:${c + s + a + q}">${cell(2)}<div class="side" style="flex:${s + a + q}">${cell(3)}<div class="stack" style="flex:${a + q}">${cell(4)}${cell(5)}</div></div></div></div></figure>`;
-}
+const review = (t, img) => `<ul class="review">${t.review.items.map(([id, name, why, text]) => {
+  const [now, fix] = d.contrast[id];
+  return `<li><div class="pairs"><figure><img loading="lazy" src="${img(`now-${id}`)}" alt="${esc(name)}"><figcaption>${t.review.now} <b>${ratio(now)}</b></figcaption></figure><figure><div class="fix" lang="ko" style="color:${fix[0]};background-color:${fix[1]}">${text}</div><figcaption>${t.review.fix} <b>${ratio(fix)}</b></figcaption></figure></div><h3>${name}</h3><p>${why}</p></li>`;
+}).join("")}</ul>`;
 
 function page(t) {
   const up = t.dir ? "../" : "", here = d.site + t.dir, img = (f) => `${up}img/${f}.webp`;
   const bg = (f) => `<img class="bg" loading="lazy" src="${img(f)}" width="880" height="1320" alt="">`;
   const scene = (s, i) => {
-    const name = ["expenses", "career", "calendar", "analysis"][i];
+    const name = ["expenses", "career", "calendar"][i];
     return `<section class="scene"><div class="say"><h2>${s.h}</h2>${ps(s.p)}${s.krw ? `<div class="won"><div aria-hidden="true"><i class="s1" style="flex:${d.ledger.all - d.ledger.krw}"></i><i class="s3" style="flex:${d.ledger.krw}"></i></div><ul><li>${t.krw.jpy} <b>${t.count(d.ledger.all - d.ledger.krw)}</b></li><li>${t.krw.krw} <b>${t.count(d.ledger.krw)}</b></li></ul><p>${t.krw.text}</p></div>` : ""}</div>
 <figure class="art">${bg(`art-${name}`)}<img loading="lazy" src="${img(name)}" width="618" height="1338" alt="${esc(s.alt)}"></figure></section>`;
   };
@@ -89,15 +90,17 @@ ${t.lang === "ko" ? `<link rel="preload" href="${up}fonts/seed-bold.woff2" as="f
   <div class="say">
     <h1>${t.h1}</h1>
     ${ps(t.lead)}
+    <dl class="stats">${t.brief.stats.map(([n, x]) => `<div><dt>${x}</dt><dd>${n}</dd></div>`).join("")}</dl>
     <fieldset class="worlds"><legend>${t.pick}</legend>${t.worlds.map(([id, name], i) => `<label><input type="radio" name="world" value="${id}"${i ? "" : " checked"}><i style="background-image:url(${img(`home-${id}`)})"></i><span>${name}</span></label>`).join("")}</fieldset>
     <p class="fine">${t.fiction}</p>
   </div>
   <figure class="art" id="hero-art" style="background-image:url(${img("art-your_name")})"><img src="${img("home-your_name")}" width="824" height="1784" data-dir="${up}img/" data-alt="${esc(t.homeAlt)}" alt="${esc(t.homeAlt.replace("{}", t.worlds[0][1]))}"></figure>
 </section>
 
-${t.scenes.map(scene).join("\n")}
+<section class="brief"><h2>${t.brief.h}</h2><dl>${t.brief.rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
+<nav aria-label="${t.brief.toc}"><b>${t.brief.toc}</b>${t.brief.links.map(([id, x]) => `<a href="#${id}">${x}</a>`).join("")}</nav></section>
 
-<figure class="desk"><img loading="lazy" src="${img("desktop")}" width="1500" height="1453" alt="${esc(t.desk.alt)}"><figcaption>${t.desk.text}</figcaption></figure>
+<div id="screens">${t.scenes.map(scene).join("\n")}</div>
 
 <section class="part">
   <div class="say"><h2>${t.demo.h}</h2><p>${t.demo.p}</p></div>
@@ -120,29 +123,40 @@ ${t.scenes.map(scene).join("\n")}
   <div class="split">${methodBars(t)}<div class="say">${ps(t.why.after)}</div></div>
 </section>
 
-<section class="part"><div class="night">${bg("art-night")}
-  <div class="say"><h2>${t.night.h}</h2><p>${t.night.p}</p></div>
-  <ul><li class="hours" aria-hidden="true"><p></p><div>${[0, 6, 12, 18, 24].map((h) => `<i style="left:${h / 24 * 100}%">${h}</i>`).join("")}</div></li>${t.night.rows.map(([time, text, from, to]) => `<li><p><b>${time}</b>${text}</p><div aria-hidden="true"><i${to ? "" : ` class="dot"`} style="left:${pct(from / 24 * 100)}${to ? `;width:${pct((to - from) / 24 * 100)}` : ""}"></i></div></li>`).join("")}</ul>
-</div></section>
-
-<section class="part">
-  <h2>${t.casesH}</h2>
-  ${t.cases.map((c) => `<article class="case" id="${c.id}"><h3>${c.h}</h3><div class="say">${ps(c.p)}${c.chart ? caseChart[c.chart](t) : ""}${c.code ? `<p><a href="${d.repo}/blob/main/${c.code}">${t.code}</a></p>` : ""}</div></article>`).join("\n  ")}
+<section class="part" id="changed">
+  <h2>${t.making.changedH}</h2>
+  <ul class="changed">${t.making.changed.map(([a, b]) => `<li><p>${a}</p><p>${b}</p></li>`).join("")}</ul>
 </section>
 
-<section class="part" id="making">
-  <div class="say"><h2>${t.making.h}</h2>${ps(t.making.p)}</div>
-  <h3 class="sub">${t.making.changedH}</h3>
-  <ul class="changed">${t.making.changed.map(([a, b]) => `<li><p>${a}</p><p>${b}</p></li>`).join("")}</ul>
-  <h3 class="sub">${t.making.historyH}</h3>
-  <ol class="history">${t.making.history.map(([day, x]) => `<li><b>${day}</b><span>${x}</span></li>`).join("")}</ol>
-  <div class="duo">${testLine(t)}${treemap(t)}</div>
-  <div class="say"><p>${t.making.checks}</p></div>
+<section class="part" id="review">
+  <div class="say"><h2>${t.review.h}</h2><p>${t.review.p}</p></div>
+  ${review(t, img)}
+</section>
+
+<section class="part" id="cases">
+  <h2>${t.casesH}</h2>
+  ${t.cases.map((c, i) => `<details class="case" id="${c.id}"${i < 2 ? " open" : ""}><summary><h3>${c.h}</h3></summary><div class="say">${ps(c.p)}${c.chart ? caseChart[c.chart](t) : ""}${c.code ? `<p><a href="${d.repo}/blob/main/${c.code}">${t.code}</a></p>` : ""}</div></details>`).join("\n  ")}
+</section>
+
+<section class="part" id="choices">
+  <h2>${t.choices.h}</h2>
+  <ul class="choices">${t.choices.rows.map(([a, got, cost, code]) => `<li><h3>${a}</h3><p><b>${t.choices.got}</b>${got}</p><p><b>${t.choices.cost}</b>${cost}${code ? ` <a href="${d.repo}/blob/main/${code}">${t.code}</a>` : ""}</p></li>`).join("")}</ul>
 </section>
 
 <section class="part">
   <h2>${t.flow.h}</h2>
   <div class="flow" id="flow"><ul>${t.flow.ins.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join("")}</ul><div class="hub"><b>${t.flow.mid[0]}</b><p>${t.flow.mid[1]}</p></div><ul>${t.flow.outs.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join("")}</ul></div>
+  <details class="case" id="night"><summary><h3>${t.night.h}</h3></summary><div class="night">${bg("art-night")}
+  <p>${t.night.p}</p>
+  <ul><li class="hours" aria-hidden="true"><p></p><div>${[0, 6, 12, 18, 24].map((h) => `<i style="left:${h / 24 * 100}%">${h}</i>`).join("")}</div></li>${t.night.rows.map(([time, text, from, to]) => `<li><p><b>${time}</b>${text}</p><div aria-hidden="true"><i${to ? "" : ` class="dot"`} style="left:${pct(from / 24 * 100)}${to ? `;width:${pct((to - from) / 24 * 100)}` : ""}"></i></div></li>`).join("")}</ul>
+</div></details>
+</section>
+
+<section class="part" id="making">
+  <div class="say"><h2>${t.making.h}</h2>${ps(t.making.p)}</div>
+  <h3 class="sub">${t.making.historyH}</h3>
+  <ol class="history">${t.making.history.map(([day, x]) => `<li><b>${day}</b><span>${x}</span></li>`).join("")}</ol>
+  <div class="duo">${testLine(t)}<div class="say"><p>${t.making.checks}</p></div></div>
 </section>
 
 <section class="part last"><h2>${t.nextH}</h2><ul class="say">${t.next.map((x) => `<li>${x}</li>`).join("")}</ul></section>
