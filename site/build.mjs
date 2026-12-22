@@ -56,10 +56,11 @@ function treemap(t) {
 
 function page(t) {
   const up = t.dir ? "../" : "", here = d.site + t.dir, img = (f) => `${up}img/${f}.webp`;
+  const bg = (f) => `<img class="bg" loading="lazy" src="${img(f)}" width="880" height="1320" alt="">`;
   const scene = (s, i) => {
     const name = ["expenses", "career", "calendar", "analysis"][i];
     return `<section class="scene"><div class="say"><h2>${s.h}</h2>${ps(s.p)}${s.krw ? `<div class="won"><div aria-hidden="true"><i class="s1" style="flex:${d.ledger.all - d.ledger.krw}"></i><i class="s3" style="flex:${d.ledger.krw}"></i></div><ul><li>${t.krw.jpy} <b>${t.count(d.ledger.all - d.ledger.krw)}</b></li><li>${t.krw.krw} <b>${t.count(d.ledger.krw)}</b></li></ul><p>${t.krw.text}</p></div>` : ""}</div>
-<figure class="art" style="background-image:url(${img(`art-${name}`)})"><img loading="lazy" src="${img(name)}" width="618" height="1338" alt="${esc(s.alt)}"></figure></section>`;
+<figure class="art">${bg(`art-${name}`)}<img loading="lazy" src="${img(name)}" width="618" height="1338" alt="${esc(s.alt)}"></figure></section>`;
   };
   return `<!doctype html>
 <html lang="${t.lang}" data-world="your_name">
@@ -103,7 +104,7 @@ ${t.scenes.map(scene).join("\n")}
 
 <section class="part">
   <div class="say"><h2>${t.demo.h}</h2><p>${t.demo.p}</p></div>
-  <div class="demo" id="demo">
+  <div class="demo" id="demo">${bg("art-oregairu")}
     <ol>${t.demo.rows.map(([app, text, name, what, money, yen]) => `<li${yen ? ` data-yen="${yen}"` : ""}><div class="note"><small>${app}</small>${text}</div><div class="entry${yen ? "" : " off"}"><span>${name}${what ? `<small>${what}</small>` : ""}</span>${money ? `<b>${money}</b>` : ""}</div></li>`).join("")}</ol>
     <p class="total"><button type="button" hidden>${t.demo.again}</button><span>${t.demo.total}</span><b>¥640</b></p>
   </div>
@@ -116,7 +117,7 @@ ${t.scenes.map(scene).join("\n")}
   <div class="say"><p>${t.records.after}</p></div>
 </div></section>
 
-<section class="part"><div class="night">
+<section class="part"><div class="night">${bg("art-night")}
   <div class="say"><h2>${t.night.h}</h2><p>${t.night.p}</p></div>
   <ul><li class="hours" aria-hidden="true"><p></p><div>${[0, 6, 12, 18, 24].map((h) => `<i style="left:${h / 24 * 100}%">${h}</i>`).join("")}</div></li>${t.night.rows.map(([time, text, from, to]) => `<li><p><b>${time}</b>${text}</p><div aria-hidden="true"><i${to ? "" : ` class="dot"`} style="left:${pct(from / 24 * 100)}${to ? `;width:${pct((to - from) / 24 * 100)}` : ""}"></i></div></li>`).join("")}</ul>
 </div></section>
