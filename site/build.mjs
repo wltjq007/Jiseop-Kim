@@ -103,7 +103,7 @@ ${t.scenes.map(scene).join("\n")}
 
 <section class="part">
   <div class="say"><h2>${t.demo.h}</h2><p>${t.demo.p}</p></div>
-  <div class="demo" id="demo" style="--bg:url(${img("art-oregairu")})">
+  <div class="demo" id="demo">
     <ol>${t.demo.rows.map(([app, text, name, what, money, yen]) => `<li${yen ? ` data-yen="${yen}"` : ""}><div class="note"><small>${app}</small>${text}</div><div class="entry${yen ? "" : " off"}"><span>${name}${what ? `<small>${what}</small>` : ""}</span>${money ? `<b>${money}</b>` : ""}</div></li>`).join("")}</ol>
     <p class="total"><button type="button" hidden>${t.demo.again}</button><span>${t.demo.total}</span><b>¥640</b></p>
   </div>
@@ -116,7 +116,7 @@ ${t.scenes.map(scene).join("\n")}
   <div class="say"><p>${t.records.after}</p></div>
 </div></section>
 
-<section class="part"><div class="night" style="--bg:url(${img("art-night")})">
+<section class="part"><div class="night">
   <div class="say"><h2>${t.night.h}</h2><p>${t.night.p}</p></div>
   <ul><li class="hours" aria-hidden="true"><p></p><div>${[0, 6, 12, 18, 24].map((h) => `<i style="left:${h / 24 * 100}%">${h}</i>`).join("")}</div></li>${t.night.rows.map(([time, text, from, to]) => `<li><p><b>${time}</b>${text}</p><div aria-hidden="true"><i${to ? "" : ` class="dot"`} style="left:${pct(from / 24 * 100)}${to ? `;width:${pct((to - from) / 24 * 100)}` : ""}"></i></div></li>`).join("")}</ul>
 </div></section>
