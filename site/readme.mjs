@@ -41,6 +41,18 @@ ${img("dots", t.records.gap)}
 
 ${t.records.after}
 
+## ${t.why.h}
+
+${para(t.why.p)}
+
+${t.why.steps.map(([a, b], i) => `${i + 1}. **${a}** ${b}`).join("\n")}
+
+${row([t.why.chart, ""])}
+${row(["---", "---"])}
+${d.methods.map(([n, all], i) => row([t.why.names[i], `${Math.round(n / all * 100)}% (${t.why.of(n, all)})`])).join("\n")}
+
+${para(t.why.after)}
+
 ## ${t.demo.h}
 
 ${t.demo.p}
@@ -59,7 +71,13 @@ ${para(c.p)}${c.code ? `\n\n${w.code}: [${c.code.split("/").pop()}](${c.code}), 
 
 ${para(t.making.p)}
 
-${img("commits", t.making.commits)}
+### ${t.making.changedH}
+
+${t.making.changed.map(([a, b]) => `- **${a}**<br>${b}`).join("\n")}
+
+### ${t.making.historyH}
+
+${t.making.history.map(([day, x]) => `- ${day} ${x}`).join("\n")}
 
 ${t.making.checks}
 

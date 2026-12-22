@@ -36,6 +36,25 @@ Each dot is one entry. 311 came in through a notification or ChatGPT, and 12 cam
 
 The median time from paying to being recorded was 83 seconds. The app skipped 132 notifications as duplicates. I haven’t measured how much time it saves me or how often the categories are right.
 
+## Why ChatGPT entries went up in November
+
+In mid-November I switched from my Korean card to PayPay. But PayPay didn’t always send a notification when I paid, and without one the app has nothing to read.
+
+So I made a home screen widget that lets me record a payment from a picture of the payment screen.
+
+1. **Take a screenshot** PayPay’s “payment complete” screen is enough
+2. **Send it from the home screen widget** No waiting for a PayPay notification
+3. **It goes straight into the budget** No copying out the shop or the amount
+
+| Recorded by a notification alone |  |
+| --- | --- |
+| Korean card | 97% (215 of 222) |
+| PayPay | 34% (31 of 90) |
+
+The 90 PayPay entries include payments from the 11 days when no notifications came at all, and single payments I split between food and another category.
+
+A notification can still turn up after I’ve sent the picture. If the same amount was already recorded that day within 30 minutes, the late one is left out of the total.
+
 ## Copy the notifications as they are, and the budget is wrong
 
 One payment can send two notifications, and topping up a balance isn’t spending. Here is what the app does with four of them.
@@ -88,7 +107,21 @@ I studied economics, not programming. AI wrote the screens, the server code and 
 
 I decided what to build, what each screen shows first and how far the automation goes. Using it every day, finding what’s wrong and deciding how it should be fixed is my part too.
 
-![All 349 commits, in order](docs/img/commits-en.webp)
+### What I changed after using it
+
+- **Unclear entries waited until I pressed confirm**<br>Unconfirmed ones kept being left behind, so since 17 November everything is saved straight away. I fix mistakes later.
+- **There was a widget for interview prep**<br>The text was so long that even I stopped reading it. I took it out.
+- **Interview rehearsals and statistics for each hiring stage were on the list**<br>I didn’t think I’d use them, so I didn’t build them. Instead, my answers are grouped under 12 topics that come up often in interviews.
+
+### How it changed in two and a half months
+
+- 10/7 Payment notifications saved to the budget
+- 11/4 Alerts for new openings and deadlines
+- 11/16 Interview answers by topic, monthly bills set up automatically
+- 11/17 Entries saved without pressing confirm
+- 11/21 Quick entry from the home screen, by text or photo
+- 11/24 Payments recorded by both a notification and ChatGPT counted once
+- 12/11 A rebuilt search for openings
 
 Before putting version 0.4.40 on the web, I ran 2,121 unit tests and opened 192 screen combinations at phone and computer widths to look for anything cut off or overlapping.
 
@@ -120,7 +153,7 @@ With Node 22.18 or later there’s nothing to install. `npm run build` rebuilds 
 
 ## How I counted
 
-Figures for the budget, openings and server jobs were counted in the app’s database on 21 December 2026. Transfers and top-ups count as entries. Payment times arrive to the minute, so 83 seconds is slightly longer than the real figure. Commits, tests and lines of code were counted in the private repository at version 0.4.40, 12 December 2026.
+Figures for the budget, openings and server jobs were counted in the app’s database on 21 December 2026. Transfers and top-ups count as entries. Payment times arrive to the minute, so 83 seconds is slightly longer than the real figure. Shares by payment method use the same 323 entries, minus 11 paid in cash or other ways. Dates of changes are when they reached the database. Tests and lines of code were counted in the private repository at version 0.4.40, 12 December 2026.
 
 ## Rights
 

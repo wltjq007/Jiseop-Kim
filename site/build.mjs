@@ -1,7 +1,6 @@
 // Writes the web pages in docs/ and the READMEs in Korean, Japanese and English. Run: npm run build
 import { mkdirSync, writeFileSync } from "node:fs";
 import * as d from "./data.mjs";
-import { commitOrder } from "./commits.mjs";
 import ko from "./text.ko.mjs";
 import ja from "./text.ja.mjs";
 import en from "./text.en.mjs";
@@ -37,10 +36,8 @@ const caseChart = {
   logs: (t) => bars({ title: t.logs.title, max: 266, rows: [[t.before, d.dbSize[0], `${d.dbSize[0]}MB`, "s0"], [t.after, d.dbSize[1], `${d.dbSize[1]}MB`, "s1"]] }),
 };
 
-function commitStrip(t) {
-  const names = ["Codex", "Claude Code", t.making.mine];
-  return `<figure id="commits"><figcaption>${t.making.commits}</figcaption>${legend(names, d.commitTotals)}<div class="strip" role="img" aria-label="${esc(names.map((n, i) => `${n} ${d.commitTotals[i]}`).join(", "))}">${[...commitOrder].map((c) => `<i class="s${"xcm".indexOf(c) + 1}"></i>`).join("")}</div></figure>`;
-}
+// Share of entries that a notification recorded without any help, by payment method.
+const methodBars = (t) => bars({ title: t.why.chart, max: 1.5, rows: d.methods.map(([n, all], i) => [t.why.names[i], n / all, `${Math.round(n / all * 100)}% <small>${t.why.of(n, all)}</small>`, i ? "s2" : "s1"]) });
 
 function testLine(t) {
   const day = (s) => Date.UTC(2026, ...s.split("/").map((n, i) => n - (i ? 0 : 1))), first = day(d.testFiles[0][0]), last = day(d.testFiles.at(-1)[0]), max = 240;
@@ -117,6 +114,12 @@ ${t.scenes.map(scene).join("\n")}
   <div class="say"><p>${t.records.after}</p></div>
 </div></section>
 
+<section class="part" id="why">
+  <div class="say"><h2>${t.why.h}</h2>${ps(t.why.p)}</div>
+  <ol class="steps">${t.why.steps.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join("")}</ol>
+  <div class="split">${methodBars(t)}<div class="say">${ps(t.why.after)}</div></div>
+</section>
+
 <section class="part"><div class="night">${bg("art-night")}
   <div class="say"><h2>${t.night.h}</h2><p>${t.night.p}</p></div>
   <ul><li class="hours" aria-hidden="true"><p></p><div>${[0, 6, 12, 18, 24].map((h) => `<i style="left:${h / 24 * 100}%">${h}</i>`).join("")}</div></li>${t.night.rows.map(([time, text, from, to]) => `<li><p><b>${time}</b>${text}</p><div aria-hidden="true"><i${to ? "" : ` class="dot"`} style="left:${pct(from / 24 * 100)}${to ? `;width:${pct((to - from) / 24 * 100)}` : ""}"></i></div></li>`).join("")}</ul>
@@ -129,7 +132,10 @@ ${t.scenes.map(scene).join("\n")}
 
 <section class="part" id="making">
   <div class="say"><h2>${t.making.h}</h2>${ps(t.making.p)}</div>
-  ${commitStrip(t)}
+  <h3 class="sub">${t.making.changedH}</h3>
+  <ul class="changed">${t.making.changed.map(([a, b]) => `<li><p>${a}</p><p>${b}</p></li>`).join("")}</ul>
+  <h3 class="sub">${t.making.historyH}</h3>
+  <ol class="history">${t.making.history.map(([day, x]) => `<li><b>${day}</b><span>${x}</span></li>`).join("")}</ol>
   <div class="duo">${testLine(t)}${treemap(t)}</div>
   <div class="say"><p>${t.making.checks}</p></div>
 </section>

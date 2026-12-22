@@ -31,6 +31,13 @@ export default {
     gap: "No notifications from 20 to 30 November", gapLink: "What happened",
     after: "The median time from paying to being recorded was 83 seconds. The app skipped 132 notifications as duplicates. I haven’t measured how much time it saves me or how often the categories are right.",
   },
+  why: {
+    h: "Why ChatGPT entries went up in November",
+    p: ["In mid-November I switched from my Korean card to PayPay. But PayPay didn’t always send a notification when I paid, and without one the app has nothing to read.", "So I made a home screen widget that lets me record a payment from a picture of the payment screen."],
+    steps: [["Take a screenshot", "PayPay’s “payment complete” screen is enough"], ["Send it from the home screen widget", "No waiting for a PayPay notification"], ["It goes straight into the budget", "No copying out the shop or the amount"]],
+    chart: "Recorded by a notification alone", names: ["Korean card", "PayPay"], of: (n, all) => `${n} of ${all}`,
+    after: ["The 90 PayPay entries include payments from the 11 days when no notifications came at all, and single payments I split between food and another category.", "A notification can still turn up after I’ve sent the picture. If the same amount was already recorded that day within 30 minutes, the late one is left out of the total."],
+  },
   night: {
     h: "While I sleep, the server works",
     p: "Ten jobs run on a schedule. In the seven and a half days to 21 December they started 15,255 times and never failed to start. Here are six of them.",
@@ -50,7 +57,14 @@ export default {
   making: {
     h: "I wrote the code with AI",
     p: ["I studied economics, not programming. AI wrote the screens, the server code and the tests, and helped me track down errors.", "I decided what to build, what each screen shows first and how far the automation goes. Using it every day, finding what’s wrong and deciding how it should be fixed is my part too."],
-    commits: "All 349 commits, in order", mine: "Me",
+    changedH: "What I changed after using it",
+    changed: [
+      ["Unclear entries waited until I pressed confirm", "Unconfirmed ones kept being left behind, so since 17 November everything is saved straight away. I fix mistakes later."],
+      ["There was a widget for interview prep", "The text was so long that even I stopped reading it. I took it out."],
+      ["Interview rehearsals and statistics for each hiring stage were on the list", "I didn’t think I’d use them, so I didn’t build them. Instead, my answers are grouped under 12 topics that come up often in interviews."],
+    ],
+    historyH: "How it changed in two and a half months",
+    history: [["10/7", "Payment notifications saved to the budget"], ["11/4", "Alerts for new openings and deadlines"], ["11/16", "Interview answers by topic, monthly bills set up automatically"], ["11/17", "Entries saved without pressing confirm"], ["11/21", "Quick entry from the home screen, by text or photo"], ["11/24", "Payments recorded by both a notification and ChatGPT counted once"], ["12/11", "A rebuilt search for openings"]],
     tests: "Test files", lines: "What the 89,000 lines are made of", lineNames: ["Tests", "Screens", "Shared logic", "Server", "Android", "DB"],
     checks: "Before putting version 0.4.40 on the web, I ran 2,121 unit tests and opened 192 screen combinations at phone and computer widths to look for anything cut off or overlapping.",
   },
@@ -64,7 +78,7 @@ export default {
   next: ["A warning from the app when payment notifications stop for a few days", "Watching someone else use it for the first time, to see where they get lost", "Measuring how often the categories are right and how much time it saves"],
   foot: "I’m the only one who uses this app, so there’s no demo link. Some of the code is on GitHub instead.", footLink: "See it on GitHub",
   table: "Show the numbers", week: "Week of", count: (n) => String(n),
-  source: "Figures for the budget, openings and server jobs were counted in the app’s database on 21 December 2026. Transfers and top-ups count as entries. Payment times arrive to the minute, so 83 seconds is slightly longer than the real figure. Commits, tests and lines of code were counted in the private repository at version 0.4.40, 12 December 2026.",
+  source: "Figures for the budget, openings and server jobs were counted in the app’s database on 21 December 2026. Transfers and top-ups count as entries. Payment times arrive to the minute, so 83 seconds is slightly longer than the real figure. Shares by payment method use the same 323 entries, minus 11 paid in cash or other ways. Dates of changes are when they reached the database. Tests and lines of code were counted in the private repository at version 0.4.40, 12 December 2026.",
   rights: "The characters and works in the themes belong to their respective owners. This app is for my own use and has no connection with them.",
   readme: {
     site: "See the website", siteNote: "You can switch themes and look up the numbers in each chart.",
