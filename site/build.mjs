@@ -24,7 +24,7 @@ function days(t) {
     return `<i class="day tipped${i + 1 >= from && i + 1 <= to ? " quiet" : ""}" style="grid-column:${i + 1};--w:${wait}" data-tip="${esc(text)}">${[2, 1, 0].flatMap((k) => Array(v[k]).fill(`<u class="s${k + 1}"></u>`)).join("")}</i>`;
   }).join("");
   const ticks = ["10/8", "11/1", "11/20", "12/1", "12/20"].map((x) => `<em style="grid-column:${col(x)}">${x}</em>`).join("");
-  return `<figure class="days" id="days"><figcaption>${t.records.h}</figcaption>${legend(names, d.entry)}<div class="field" role="img" aria-label="${esc(`${t.records.h}. ${t.records.p} ${t.records.gap}`)}"><p style="grid-column:${from}/${to + 1}"><b>${silent}</b></p>${cols}${ticks}</div>${table(t, [t.week, ...names], d.weekly)}</figure>`;
+  return `<figure class="days" id="days"><figcaption>${t.records.h}</figcaption>${legend(names, d.entry)}<p class="clock" hidden><b aria-hidden="true">10/8</b><button type="button">${t.demo.again}</button></p><div class="field" role="img" aria-label="${esc(`${t.records.h}. ${t.records.p} ${t.records.gap}`)}"><p style="grid-column:${from}/${to + 1}"><b>${silent}</b></p>${cols}${ticks}</div>${table(t, [t.week, ...names], d.weekly)}</figure>`;
 }
 
 // Horizontal bars, with an optional named limit.
@@ -83,14 +83,16 @@ ${langs.map((l) => `<link rel="alternate" hreflang="${l.lang}" href="${d.site}${
 ${t.lang === "ko" ? `<link rel="preload" href="${up}fonts/seed-bold.woff2" as="font" type="font/woff2" crossorigin>` : `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&display=swap">`}
 <link rel="stylesheet" href="${up}style.css">
+<noscript><style>.pile{display:none}</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">${t.skip}</a>
-<header class="top"><b>${t.by}</b><nav><a href="${d.repo}">GitHub</a>${langs.map((l) => l === t ? `<span aria-current="true">${l.name}</span>` : `<a href="${up}${l.dir || (up ? "" : "./")}" lang="${l.lang}" hreflang="${l.lang}">${l.name}</a>`).join("")}</nav></header>
+<header class="top"><b>${t.by}</b><nav><a href="${d.repo}">GitHub</a>${langs.map((l) => l === t ? `<span aria-current="true">${l.name}</span>` : `<a href="${up}${l.dir || (up ? "" : "./")}" lang="${l.lang}" hreflang="${l.lang}">${l.name}</a>`).join("")}<button type="button" id="motion" data-on="${t.motion[1]}" hidden>${t.motion[0]}</button></nav></header>
 <main id="main">
 <section class="hero">
   <h1>${t.h1}</h1>
   <div class="say">${ps(t.lead)}</div>
+  <div class="pile" id="pile" data-blocks="${d.daily.map(([, ...v]) => v.map((n, k) => String(k + 1).repeat(n)).join("")).join("")}"><p>${t.records.h}</p>${legend(t.records.names)}</div>
   <figure class="demo" id="demo"><figcaption>${t.demo.cap}</figcaption>
     <ol>${t.demo.rows.map(([app, text, name, what, money, yen]) => `<li${yen ? ` data-yen="${yen}"` : ""}><div class="note"><small>${app}</small>${text}</div><div class="entry${yen ? "" : " off"}"><span>${name}${what ? `<small>${what}</small>` : ""}</span>${money ? `<b>${money}</b>` : ""}</div></li>`).join("")}</ol>
     <p class="total"><button type="button" hidden>${t.demo.again}</button><span>${t.demo.total}</span><b>¥640</b></p>

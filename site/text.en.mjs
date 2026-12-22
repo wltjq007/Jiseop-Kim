@@ -2,6 +2,7 @@ export default {
   lang: "en", dir: "en/", name: "English",
   title: "Jiseop Kim | How I made Life Hub",
   description: "I made this app because I hated filling in my budget. Payment notifications become entries, and job deadlines reach me as alerts.",
+  motion: ["Motion off", "Motion on"],
   skip: "Skip to content", by: "Jiseop Kim",
   h1: "I hated filling in my budget, so I made an app",
   lead: ["Hi, I’m Jiseop Kim. I live in Japan and I’m looking for a job here.", "Life Hub reads my payment notifications and keeps the budget for me. It also reminds me when applications are due. I’ve used it every day since October 2026, and I keep fixing it as I go."],
