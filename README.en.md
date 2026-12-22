@@ -38,7 +38,7 @@ Pick a theme and the colours and art change together. These are six of the eight
 
 ## 323 entries in two and a half months
 
-Each dot is one entry. 311 came in through a notification or ChatGPT, and 12 came in some other way.
+Each small block is one entry. 311 came in through a notification or ChatGPT, and 12 came in some other way.
 
 ![No notifications from 20 to 30 November](docs/img/dots-en.webp)
 
@@ -65,7 +65,7 @@ A notification can still turn up after I’ve sent the picture. If the same amou
 
 ## Copy the notifications as they are, and the budget is wrong
 
-One payment can send two notifications, and topping up a balance isn’t spending. Here is what the app does with four of them.
+One payment can send two notifications, and topping up a balance isn’t spending.
 
 ![Copy the notifications as they are, and the budget is wrong](docs/img/demo-en.webp)
 
@@ -81,7 +81,7 @@ Convenience stores and online shops stay “uncategorised”, because there’s 
 
 ## I measured the screens again and found text that’s hard to read
 
-The web accessibility standard (WCAG AA) asks for a contrast of at least 4.5:1 between text and background. Three places in the app fall short. On the right is how I plan to fix them; the app doesn’t have these changes yet.
+The web accessibility standard (WCAG AA) asks for a contrast of at least 4.5:1 between text and background. Three places in the app fall short. The planned fixes aren’t in the app yet.
 
 |  | Now | Planned |
 | --- | --- | --- |

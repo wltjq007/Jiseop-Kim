@@ -38,7 +38,16 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   again.addEventListener("click", play);
   new IntersectionObserver((seen, watch) => {
     if (seen.some((e) => e.isIntersecting)) { watch.disconnect(); play(); }
-  }, { threshold: 0.5 }).observe(demo);
+  }, { threshold: 0.3 }).observe(demo);
+}
+
+// The day-by-day record fills in from the left and falls silent for the 11 days.
+const field = document.querySelector("#days .field");
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  field.classList.add("wait");
+  new IntersectionObserver((seen, watch) => {
+    if (seen.some((e) => e.isIntersecting)) { watch.disconnect(); field.classList.replace("wait", "run"); }
+  }, { threshold: 0.4 }).observe(field);
 }
 
 // Chart values on hover, tap and keyboard focus.
