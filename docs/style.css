@@ -49,7 +49,7 @@ figcaption{font-weight:700}
 .won{margin-top:36px}.won>div{display:flex;gap:3px;height:44px}.won>div i:first-child{border-radius:10px 0 0 10px}.won>div i:last-child{border-radius:0 10px 10px 0}
 .won ul{display:flex;justify-content:space-between;margin:8px 0 16px;font-size:15px}
 
-.stats{display:flex;flex-wrap:wrap;gap:16px 36px;margin:32px 0 0}.stats div{display:flex;flex-direction:column-reverse;max-width:11em}.stats dd{margin:0;font-weight:700;font-size:34px;line-height:1.2;letter-spacing:-.03em;color:var(--blue)}.stats dt{font-size:14px;line-height:1.5;color:var(--soft)}
+.stats{display:flex;flex-wrap:wrap;gap:16px 36px;margin:32px 0 0}.stats div{display:flex;flex-direction:column-reverse;justify-content:flex-end;max-width:11em}.stats dd{margin:0;font-weight:700;font-size:34px;line-height:1.2;letter-spacing:-.03em;color:var(--blue)}.stats dt{font-size:14px;line-height:1.5;color:var(--soft)}
 .brief{margin:96px 0 80px;padding-inline:var(--edge)}.brief dl{margin:32px 0 0}.brief dl div{display:grid;grid-template-columns:10em 1fr;gap:8px 32px;padding-block:18px;border-top:1px solid var(--line)}.brief dt{font-weight:700}.brief dd{margin:0;max-width:44em}
 .brief nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:28px}.brief nav b{margin-right:8px}.brief nav a{padding:9px 16px;border-radius:99px;background:var(--sky);font-size:15px;line-height:1.5;text-decoration:none}.brief nav a:hover{background:var(--blue);color:#fff}
 .review{display:grid;grid-template-columns:repeat(3,1fr);gap:40px 36px;margin-top:48px}.review h3{font-size:20px;margin:18px 0 6px}.review p{font-size:16px}
