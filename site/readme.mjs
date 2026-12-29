@@ -1,8 +1,8 @@
 // Writes README.md (Korean), README.ja.md and README.en.md from the same text and figures as the page.
 import * as d from "./data.mjs";
-import { ratio } from "./contrast.mjs";
 
 const tests = { "samples/sql/ledger-twin.sql": "samples/sql/ledger-twin.test.sql", "samples/lib/availability-store.mjs": "samples/tests/availability-store.test.mjs", "samples/lib/web-login-link.ts": "samples/tests/web-login-link.test.mjs" };
+const shorter = `${Math.round((1 - d.rows.after / d.rows.before) * 100)}%`;
 export const readmeName = (t) => t.dir ? `README.${t.lang}.md` : "README.md";
 
 export function readme(t, langs) {
@@ -28,17 +28,16 @@ ${t.brief.rows.map(([a, b]) => row([`**${a}**`, b])).join("\n")}
 
 ## ${w.screens}
 
-${row(t.scenes.map((s) => s.h))}
-${row(t.scenes.map(() => "---"))}
-${row(["expenses", "career", "calendar"].map((f, i) => `<img src="docs/img/${f}.webp" width="220" alt="${q(t.scenes[i].alt)}">`))}
+${w.themes}
 
-${para(t.scenes[1].p)}
+${row(t.worlds.map((x) => x.topic))}
+${row(t.worlds.map(() => "---"))}
+${row(t.worlds.map((x, i) => `<img src="docs/img/${d.worlds[i][0]}.webp" width="200" alt="${q(x.alt)}">`))}
+${row(t.worlds.map((x) => `${x.theme}<br>${x.look}`))}
+
+${t.worlds.map((x) => `**${x.h}**<br>${x.p.join(" ")}${x.note ? ` ${x.note}` : ""}`).join("\n\n")}
 
 ${t.krw.text}
-
-![${w.themesAlt}](docs/img/themes-strip.webp)
-
-${w.themes}
 
 ## ${t.records.h}
 
@@ -78,7 +77,7 @@ ${t.review.p}
 
 ${row(["", t.review.now, t.review.fix])}
 ${row(["---", "---", "---"])}
-${t.review.items.map(([id, name]) => row([name, ...d.contrast[id].map(ratio)])).join("\n")}
+${t.review.items.map(([id, name, why]) => row([`**${name}**<br>${why.replace("{}", shorter)}`, ...[0, 1].map((k) => `<img src="docs/img/fix-${id}-${k}.webp" width="220" alt="${q(name)}">`)])).join("\n")}
 
 ## ${t.casesH}
 

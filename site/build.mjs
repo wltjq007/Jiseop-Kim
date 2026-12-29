@@ -4,7 +4,6 @@ import * as d from "./data.mjs";
 import ko from "./text.ko.mjs";
 import ja from "./text.ja.mjs";
 import en from "./text.en.mjs";
-import { ratio } from "./contrast.mjs";
 import { readme, readmeName } from "./readme.mjs";
 
 const langs = [ko, ja, en];
@@ -23,7 +22,7 @@ function days(t) {
     const text = `${day}: ${names.map((x, k) => `${x} ${v[k]}`).join(", ")}`, wait = i < from - 1 ? i : i < to ? from + (i - from) * 3 : i + 24;
     return `<i class="day tipped${i + 1 >= from && i + 1 <= to ? " quiet" : ""}" style="grid-column:${i + 1};--w:${wait}" data-tip="${esc(text)}">${[2, 1, 0].flatMap((k) => Array(v[k]).fill(`<u class="s${k + 1}"></u>`)).join("")}</i>`;
   }).join("");
-  const ticks = ["10/8", "11/1", "11/20", "12/1", "12/20"].map((x) => `<em style="grid-column:${col(x)}">${x}</em>`).join("");
+  const ticks = ["10/8", "11/1", "11/20", "12/1", "12/29"].map((x) => `<em style="grid-column:${col(x)}">${x}</em>`).join("");
   return `<figure class="days" id="days"><figcaption>${t.records.h}</figcaption>${legend(names, d.entry)}<p class="clock" hidden><b aria-hidden="true">10/8</b><button type="button">${t.demo.again}</button></p><div class="field" role="img" aria-label="${esc(`${t.records.h}. ${t.records.p} ${t.records.gap}`)}"><p style="grid-column:${from}/${to + 1}"><b>${silent}</b></p>${cols}${ticks}</div>${table(t, [t.week, ...names], d.weekly)}</figure>`;
 }
 
@@ -41,29 +40,37 @@ const caseChart = {
 const methodBars = (t) => `<figure class="bars whole"><figcaption>${t.why.chart}</figcaption>${d.methods.map(([n, all], i) => `<div><p><b>${t.why.names[i]}</b><span>${t.why.of(n, all)}</span></p><div class="pair100"><i class="s1" style="flex:${n}">${Math.round(n / all * 100)}%</i><i class="s0" style="flex:${all - n}"></i></div></div>`).join("")}<ul class="legend"><li><i class="s1"></i>${t.records.names[0]}</li><li><i class="s0"></i>${t.why.rest}</li></ul></figure>`;
 
 function testLine(t) {
-  const day = (s) => Date.UTC(2026, ...s.split("/").map((n, i) => n - (i ? 0 : 1))), first = day(d.testFiles[0][0]), last = day(d.testFiles.at(-1)[0]), max = 240;
+  const day = (s) => Date.UTC(2026, ...s.split("/").map((n, i) => n - (i ? 0 : 1))), first = day(d.testFiles[0][0]), last = day(d.testFiles.at(-1)[0]), max = 260;
   const at = d.testFiles.map(([w, n]) => [(day(w) - first) / (last - first) * 100, 100 - n / max * 100, w, n]);
   const line = at.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" ");
   return `<figure id="tests"><figcaption>${t.making.tests}</figcaption><div class="line"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 ${line} 100,100"/><polyline points="${line}"/></svg>${at.map(([x, y, w, n], i) => `<span class="tipped" tabindex="0" role="img" aria-label="${w}: ${n}" data-tip="${w} · ${n}" style="left:${pct(x)};top:${pct(y)}">${i === 0 || i === at.length - 1 ? `<b>${n}</b>` : ""}</span>`).join("")}</div><p class="ends"><span>${d.testFiles[0][0]}</span><span>${d.testFiles.at(-1)[0]}</span></p></figure>`;
 }
 
-const review = (t, img) => `<ul class="review">${t.review.items.map(([id, name, why, text]) => {
-  const [now, fix] = d.contrast[id];
-  return `<li><div class="pairs"><figure><img loading="lazy" src="${img(`now-${id}`)}" alt="${esc(name)}"><figcaption>${t.review.now} <b>${ratio(now)}</b></figcaption></figure><figure><div class="fix" lang="ko" style="color:${fix[0]};background-color:${fix[1]}">${text}</div><figcaption>${t.review.fix} <b>${ratio(fix)}</b></figcaption></figure></div><h3>${name}</h3><p>${why}</p></li>`;
-}).join("")}</ul>`;
+const shorter = `${Math.round((1 - d.rows.after / d.rows.before) * 100)}%`;
+const review = (t, img) => `<ul class="review">${t.review.items.map(([id, name, why]) => `<li><div><h3>${name}</h3><p>${why.replace("{}", shorter)}</p></div><div class="pairs">${[t.review.now, t.review.fix].map((x, i) => `<figure><img loading="lazy" src="${img(`fix-${id}-${i}`)}" alt="${esc(`${name}, ${x}`)}"><figcaption>${x}</figcaption></figure>`).join("")}</div></li>`).join("")}</ul>`;
+
+const demo = (t) => `<figure class="demo" id="demo"><figcaption>${t.demo.cap}</figcaption>
+    <ol>${t.demo.rows.map(([app, text, name, what, money, yen]) => `<li${yen ? ` data-yen="${yen}"` : ""}><div class="note"><small>${app}</small>${text}</div><div class="entry${yen ? "" : " off"}"><span>${name}${what ? `<small>${what}</small>` : ""}</span>${money ? `<b>${money}</b>` : ""}</div></li>`).join("")}</ol>
+    <p class="total"><button type="button" hidden>${t.demo.again}</button><span>${t.demo.total}</span><b>¥640</b></p>
+  </figure>`;
 
 function page(t) {
   const up = t.dir ? "../" : "", here = d.site + t.dir, img = (f) => `${up}img/${f}.webp`;
   const bg = (f) => `<img class="bg" loading="lazy" src="${img(f)}" width="880" height="1320" alt="">`;
-  const pinAt = { expenses: [44.6, 56, 73], career: [51, 66, 80.5], calendar: [55, 69.5, 84] };
-  const scene = (s, i) => {
-    const name = ["expenses", "career", "calendar"][i];
-    return `<section class="scene"><figure class="phone"><img loading="lazy" src="${img(name)}" width="618" height="1338" alt="${esc(s.alt)}">${pinAt[name].map((y, k) => `<i style="top:${y}%" aria-hidden="true">${k + 1}</i>`).join("")}</figure>
-<div class="say"><h2>${s.h}</h2>${ps(s.p)}<ol class="pins">${s.pins.map((x) => `<li>${x}</li>`).join("")}</ol>${s.krw ? `<div class="won"><div aria-hidden="true"><i style="flex:${d.ledger.all - d.ledger.krw}"></i><i style="flex:${d.ledger.krw}"></i></div><ul><li>${t.krw.jpy} <b>${t.count(d.ledger.all - d.ledger.krw)}</b></li><li>${t.krw.krw} <b>${t.count(d.ledger.krw)}</b></li></ul><p>${t.krw.text}</p></div>` : ""}</div></section>`;
+  const world = (w, i) => {
+    const [id, look, pins] = d.worlds[i];
+    return `<section class="world ${look}" id="${id}">${look === "st" ? "" : `<div class="sky"><img${i ? ' loading="lazy"' : ""} src="${img(`scene-${look}`)}" width="1170" height="780" alt=""></div>`}
+<header class="plate"><small>${w.theme}, ${w.look}</small><h2>${w.h}</h2><p>${w.why}</p></header>
+<div class="board"><figure class="phone"><img loading="lazy" src="${img(id)}" width="618" height="1338" alt="${esc(w.alt)}">${pins.map((y, k) => `<i style="top:${y}%" aria-hidden="true">${k + 1}</i>`).join("")}</figure>
+<div class="sheet say">${ps(w.p)}${w.note ? `<p class="note16">${w.note}</p>` : ""}<ol class="pins">${w.pins.map((x) => `<li>${x}</li>`).join("")}</ol></div>
+${w.more.map(([name, text], k) => `<figure class="peek"><div><img loading="lazy" src="${img(`${id}-${k + 1}`)}" width="585" height="645" alt=""></div><figcaption><b>${name}</b>${text}</figcaption></figure>`).join("")}</div>${i ? "" : `
+<div class="after"><div class="row"><h2>${t.demo.h}</h2><div class="say">${ps([t.demo.p, ...t.demo.after])}</div></div>${demo(t)}
+<div class="won"><div aria-hidden="true"><i style="flex:${d.ledger.all - d.ledger.krw}"></i><i style="flex:${d.ledger.krw}"></i></div><ul><li>${t.krw.jpy} <b>${t.count(d.ledger.all - d.ledger.krw)}</b></li><li>${t.krw.krw} <b>${t.count(d.ledger.krw)}</b></li></ul><p>${t.krw.text}</p></div></div>`}</section>`;
   };
+  const door = (w, i) => { const [id, look] = d.worlds[i]; return `<li><a class="${look}" href="#${id}"><b>${w.topic}</b><span>${w.theme}<br>${w.look}</span><span class="shot"><img src="${img(id)}" width="618" height="1338" alt=""></span></a></li>`; };
   const gap = t.cases.find((c) => c.id === "gap"), solved = t.cases.filter((c) => c !== gap);
   return `<!doctype html>
-<html lang="${t.lang}" data-world="your_name">
+<html lang="${t.lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -83,7 +90,6 @@ ${langs.map((l) => `<link rel="alternate" hreflang="${l.lang}" href="${d.site}${
 ${t.lang === "ko" ? `<link rel="preload" href="${up}fonts/seed-bold.woff2" as="font" type="font/woff2" crossorigin>` : `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&display=swap">`}
 <link rel="stylesheet" href="${up}style.css">
-<noscript><style>.pile{display:none}</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">${t.skip}</a>
@@ -92,22 +98,16 @@ ${t.lang === "ko" ? `<link rel="preload" href="${up}fonts/seed-bold.woff2" as="f
 <section class="hero">
   <h1>${t.h1}</h1>
   <div class="say">${ps(t.lead)}</div>
-  <div class="pile" id="pile" data-blocks="${d.daily.map(([, ...v]) => v.map((n, k) => String(k + 1).repeat(n)).join("")).join("")}"><p>${t.records.h}</p>${legend(t.records.names)}</div>
-  <figure class="demo" id="demo"><figcaption>${t.demo.cap}</figcaption>
-    <ol>${t.demo.rows.map(([app, text, name, what, money, yen]) => `<li${yen ? ` data-yen="${yen}"` : ""}><div class="note"><small>${app}</small>${text}</div><div class="entry${yen ? "" : " off"}"><span>${name}${what ? `<small>${what}</small>` : ""}</span>${money ? `<b>${money}</b>` : ""}</div></li>`).join("")}</ol>
-    <p class="total"><button type="button" hidden>${t.demo.again}</button><span>${t.demo.total}</span><b>¥640</b></p>
-  </figure>
 </section>
+<section class="doors"><p>${t.doors}</p><ul>${t.worlds.map(door).join("")}</ul></section>
 
 <section class="brief"><h2>${t.brief.h}</h2>
 <dl class="stats">${t.brief.stats.map(([n, x]) => `<div><dt>${x}</dt><dd>${n}</dd></div>`).join("")}</dl>
 <dl class="facts">${t.brief.rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
 <nav aria-label="${t.brief.toc}"><b>${t.brief.toc}</b>${t.brief.links.map(([id, x]) => `<a href="#${id}">${x}</a>`).join("")}</nav></section>
 
-<section class="part row"><h2>${t.demo.h}</h2><div class="say">${ps([t.demo.p, ...t.demo.after])}</div></section>
-
-<div id="screens">${t.scenes.map(scene).join("\n")}
-<p class="fine note-screens">${t.fiction}</p></div>
+${t.worlds.map(world).join("\n")}
+<p class="fine note-screens">${t.fiction}</p>
 
 <section class="stop" id="gap">
   <h2>${gap.h}</h2>
@@ -131,13 +131,6 @@ ${t.lang === "ko" ? `<link rel="preload" href="${up}fonts/seed-bold.woff2" as="f
 <section class="part" id="review">
   <div class="row"><h2>${t.review.h}</h2><div class="say"><p>${t.review.p}</p></div></div>
   ${review(t, img)}
-</section>
-
-<section class="themes">
-  <div class="say"><h2>${t.theme.h}</h2><p>${t.theme.p}</p>
-    <fieldset class="worlds"><legend>${t.pick}</legend>${t.worlds.map(([id, name], i) => `<label><input type="radio" name="world" value="${id}"${i ? "" : " checked"}><i style="background-image:url(${img(`home-${id}`)})"></i><span>${name}</span></label>`).join("")}</fieldset>
-  </div>
-  <figure class="art" id="hero-art" style="background-image:url(${img("art-your_name")})"><img src="${img("home-your_name")}" width="824" height="1784" data-dir="${up}img/" data-alt="${esc(t.homeAlt)}" alt="${esc(t.homeAlt.replace("{}", t.worlds[0][1]))}"></figure>
 </section>
 
 <div class="wash">
