@@ -93,8 +93,8 @@ document.querySelectorAll(".stats dd").forEach((dd) => {
   onSight(dd, () => count(0, n, 1300, (v) => { dd.textContent = text.replace(/\d+/, Math.round(v)); }), 1);
 });
 
-// Charts, the widget steps and the pins draw themselves once.
-if (!still()) document.querySelectorAll(".bars,.won,.steps,#tests,.phone").forEach((el) => {
+// The chart and the pins draw themselves once.
+if (!still()) document.querySelectorAll(".bars,.phone").forEach((el) => {
   el.classList.add("pre");
   onSight(el, () => { el.classList.remove("pre"); if (el.matches(".phone")) setTimeout(() => el.classList.add("set"), 1300); }, 0.5);
 });

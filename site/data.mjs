@@ -24,27 +24,7 @@ export const daily = [
 ];
 export const silent = ["11/20", "11/30"];
 export const entry = [1, 2, 3].map((k) => weekly.reduce((n, row) => n + row[k], 0));
-// db: the same entries by payment method [recorded by notification, all]; 18 paid in cash or other ways are left out
-export const methods = [[217, 224], [42, 105]];
-// db: currencies in the whole ledger
-export const ledger = { all: 502, krw: 169 };
-// db: database size before and after keeping only 7 days of job logs, MB
-export const dbSize = [206, 120];
-
-// repo: number of test files at the start of each Monday (the last one on 12/30)
-export const testFiles = [
-  ["10/5", 15], ["10/12", 50], ["10/19", 84], ["10/26", 100], ["11/2", 118], ["11/9", 122], ["11/16", 164], ["11/23", 183], ["11/30", 213], ["12/7", 214], ["12/14", 222], ["12/21", 222], ["12/28", 225], ["12/30", 238],
-];
-
-// Height of the ledger page with the same 30 entries before and after the fix of 2026-12-30, px
-export const rows = { before: 5719, after: 4883 };
-
 // Supabase usage page, November 2026, GB; the free plan allows 5
 export const egress = { used: 15.65, limit: 5 };
-// refetches while a screen stays open for one hour, from the timers in the code before and after the fix
-export const refetch = [60, 0];
-// web package, MiB; ChatGPT Sites accepts at most 256
-export const webPackage = { before: 355, after: 243, limit: 256 };
-
 // The four sections of the page: [id, theme and design, height of the three numbers on the screenshot in %]
 export const worlds = [["money", "rz", [9.5, 17, 35]], ["job", "og", [33, 42, 65]], ["plan", "yn", [54, 63, 77]], ["talk", "st", [11, 25, 43]]];
