@@ -2,62 +2,42 @@
 
 [한국어](README.md) / [日本語](README.ja.md) / **English**
 
-# I hated filling in my budget, so I made an app
+# Jiseop Kim
 
-Hi, I’m Jiseop Kim. I live in Japan and I’m looking for a job here.
+**I hated filling in my budget, so I made an app**
 
-Life Hub reads my payment notifications and keeps the budget for me. It also reminds me when applications are due. I’ve used it every day since October 2026, and I keep fixing it as I go.
+I studied economics, and I’m now looking for a job in Japan.
+
+My app, Life Hub, reads my payment notifications and keeps the budget for me. It also reminds me when applications are due. I’ve used it every day since October 2026, and I keep fixing it as I go.
 
 **[See the website](https://wltjq007.github.io/Jiseop-Kim/en/)**. You can see each theme’s screen up close.
 
 > This repository is an introduction. It has the screens, the structure and some of the code; the full code is private. The app is in Korean, and every company, shop, amount and date on the screens is made up.
 
-## The 30-second version
-
-|  |  |
-| --- | --- |
-| **Problem** | I had to open each card and payment app separately, and copy recruiters’ emails into Excel. |
-| **What I did** | I planned it alone: what to build, what each screen shows first, and what to fix. AI wrote the code. |
-| **Result** | In 12 weeks, 335 of 347 budget entries (97%) came in through a notification or ChatGPT. |
-
-## Screens
-
-The app has four themes and three designs to mix. Here I picked one design for each theme.
+## What I use Life Hub for
 
 | Spending | Job hunting | Schedule | Interviews and study |
 | --- | --- | --- | --- |
-| <img src="docs/img/money.webp" width="200" alt="Spending screen in the Re:Zero theme. A sheet on the wall shows 51,395 yen spent, 38,605 yen left, a line chart against the budget and a pie chart by category"> | <img src="docs/img/job.webp" width="200" alt="Job hunting screen in the Oregairu theme. A large comic panel shows the company due in two days, and four other companies sit in smaller panels"> | <img src="docs/img/plan.webp" width="200" alt="Schedule screen in the Your Name theme. Below the calendar, the plans for 29 December are listed by importance"> | <img src="docs/img/talk.webp" width="200" alt="Interview screen in the fourth theme. With no artwork, a marble wall holds today’s question and a list of prepared answers"> |
-| Re:Zero theme<br>Paper on the wall | Oregairu theme<br>Comic | Your Name theme<br>Notebook | The fourth theme<br>Paper on the wall |
+| <a href="https://wltjq007.github.io/Jiseop-Kim/en/life-hub/#money"><img src="docs/img/money.webp" width="200" alt="Spending screen in the Re:Zero theme. A sheet on the wall shows 51,395 yen spent, 38,605 yen left, a line chart against the budget and a pie chart by category"></a> | <a href="https://wltjq007.github.io/Jiseop-Kim/en/life-hub/#job"><img src="docs/img/job.webp" width="200" alt="Job hunting screen in the Oregairu theme. A large comic panel shows the company due in two days, and four other companies sit in smaller panels"></a> | <a href="https://wltjq007.github.io/Jiseop-Kim/en/life-hub/#plan"><img src="docs/img/plan.webp" width="200" alt="Schedule screen in the Your Name theme. Below the calendar, the plans for 29 December are listed by importance"></a> | <a href="https://wltjq007.github.io/Jiseop-Kim/en/life-hub/#talk"><img src="docs/img/talk.webp" width="200" alt="Interview screen in the fourth theme. With no artwork, a marble wall holds today’s question and a list of prepared answers"></a> |
+| Payment alerts become budget entries | The most urgent company moves to the top | Job deadlines and my interviews share one calendar | I practise answers and vocabulary bit by bit |
 
-## Automatic entries stopped for 11 days
+## In numbers
 
-From 20 to 30 November not a single payment notification arrived, and the app didn’t tell me it had stopped. I told ChatGPT what I spent and it went in that way. Notifications came back on 1 December.
-
-Each small block is one entry. 335 came in through a notification or ChatGPT, and 12 came in some other way.
-
-![No notifications from 20 to 30 November](docs/img/dots-en.webp)
-
-## Copy the notifications as they are, and the budget is wrong
-
-One payment can send two notifications, and topping up a balance isn’t spending.
-
-![Copy the notifications as they are, and the budget is wrong](docs/img/demo-en.webp)
+|  |  |
+| --- | --- |
+| Entries from a notification or ChatGPT | **335 of 347** (in 12 weeks) |
+| From paying to being in the budget | **81 seconds** (median) |
+| Duplicate notifications skipped | **133** |
+| Openings with deadlines collected | **385** (from 257 companies) |
+| Tests run on the latest version | **2,220** (version 0.4.48) |
 
 ## Where I got stuck
 
-### The free plan covers 5GB. I used 15.65GB
-
-The server was rereading 5,350 rows of job history every two minutes, and the app was downloading every opening again each minute. Now the server checks only unfinished jobs, every ten minutes, and the app downloads the list once a day and when an opening changes. I’m still measuring a full month.
-
-Code: [availability-store.mjs](samples/lib/availability-store.mjs), [test](samples/tests/availability-store.test.mjs)
-
-### There was no backup at all
-
-The free plan has no automatic backups, so two and a half months of records existed on one server and nowhere else. Now a copy is taken and encrypted every night at nine. It’s restored into a temporary database first, and kept only if the contents match. Another copy goes to Google Drive.
-
-### Alerts had stopped, and I didn’t notice for days
-
-My phone’s registration for alerts had expired while the app said everything was fine. Now the app registers again by itself when I open it, and my phone tells me if it’s refused. My PC also checks the expiry date and the last backup every three hours.
+- **[Automatic entries stopped for 11 days](https://wltjq007.github.io/Jiseop-Kim/en/life-hub/#gap)**<br>The app didn’t tell me it had stopped. I told ChatGPT what I spent and it went in that way.
+- **[Copy the notifications as they are, and the budget is wrong](https://wltjq007.github.io/Jiseop-Kim/en/life-hub/#notes)**<br>One payment sent two notifications, and top-ups were mixed in too.
+- **[The free plan covers 5GB. I used 15.65GB](https://wltjq007.github.io/Jiseop-Kim/en/life-hub/#egress)**<br>The server and the app kept rereading lists that hadn’t changed.
+- **[There was no backup at all](https://wltjq007.github.io/Jiseop-Kim/en/life-hub/#backup)**<br>Now every nightly copy is restored as a test, and kept only if the contents match.
+- **[Alerts had stopped, and I didn’t notice for days](https://wltjq007.github.io/Jiseop-Kim/en/life-hub/#expire)**<br>My phone’s registration had expired, but the app said everything was fine.
 
 ## Why it’s built this way, and what it costs
 
@@ -82,17 +62,9 @@ My phone’s registration for alerts had expired while the app said everything w
 
 ## I wrote the code with AI
 
-I studied economics. AI wrote the screens, the server code and the tests, and helped me track down errors.
-
-I decided what to build and how far the automation goes. Using it every day, finding what’s wrong and deciding how it should be fixed is my part too.
+AI wrote the screens, the server code and the tests. I decided what to build, what each screen shows first and how far the automation goes. Using it every day, finding what’s wrong and deciding how to fix it is my part too.
 
 For version 0.4.48 I ran 2,220 tests. A script also pressed the real buttons to check 360 things and opened screens 138 times.
-
-## What I changed after using it
-
-- **Unclear entries waited until I pressed confirm**<br>Unconfirmed ones kept being left behind, so now everything is saved straight away and I fix mistakes later.
-- **Every plan for the day was listed**<br>The important ones got lost, so it shows a few and folds away the rest.
-- **There was a widget for interview prep**<br>The text was so long that even I stopped reading it. I took it out.
 
 ## What’s still missing
 

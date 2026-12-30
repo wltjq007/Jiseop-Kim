@@ -87,12 +87,6 @@ clock.querySelector("button").addEventListener("click", rain);
 if (!still()) { clock.hidden = false; field.classList.add("rain"); }
 onSight(field, rain, 0.45);
 
-// The three headline numbers count up.
-document.querySelectorAll(".stats dd").forEach((dd) => {
-  const text = dd.textContent, n = Number(text.match(/\d+/)[0]);
-  onSight(dd, () => count(0, n, 1300, (v) => { dd.textContent = text.replace(/\d+/, Math.round(v)); }), 1);
-});
-
 // The chart and the pins draw themselves once.
 if (!still()) document.querySelectorAll(".bars,.phone").forEach((el) => {
   el.classList.add("pre");

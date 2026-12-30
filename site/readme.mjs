@@ -6,12 +6,14 @@ export const readmeName = (t) => t.dir ? `README.${t.lang}.md` : "README.md";
 
 export function readme(t, langs) {
   const w = t.readme, row = (a) => `| ${a.join(" | ")} |`, q = (s) => s.replace(/"/g, "&quot;");
-  const img = (name, alt) => `![${alt}](docs/img/${name}-${t.lang}.webp)`, para = (list) => list.join("\n\n");
+  const img = (name, alt) => `![${alt}](docs/img/${name}-${t.lang}.webp)`, para = (list) => list.join("\n\n"), page = `${d.site + t.dir}life-hub/`;
   return `${img("cover", t.h1)}
 
 ${langs.map((l) => l === t ? `**${l.name}**` : `[${l.name}](${readmeName(l)})`).join(" / ")}
 
-# ${t.h1}
+# ${t.by}
+
+**${t.h1}**
 
 ${para(t.lead)}
 
@@ -19,40 +21,22 @@ ${para(t.lead)}
 
 > ${w.note}
 
-## ${t.brief.h}
-
-${row(["", ""])}
-${row(["---", "---"])}
-${t.brief.rows.map(([a, b]) => row([`**${a}**`, b])).join("\n")}
-
-## ${w.screens}
-
-${w.themes}
+## ${t.doors[0]}
 
 ${row(t.worlds.map((x) => x.topic))}
 ${row(t.worlds.map(() => "---"))}
-${row(t.worlds.map((x, i) => `<img src="docs/img/${d.worlds[i][0]}.webp" width="200" alt="${q(x.alt)}">`))}
-${row(t.worlds.map((x) => `${x.theme}<br>${x.look}`))}
+${row(t.worlds.map((x, i) => `<a href="${page}#${d.worlds[i][0]}"><img src="docs/img/${d.worlds[i][0]}.webp" width="200" alt="${q(x.alt)}"></a>`))}
+${row(t.worlds.map((x) => x.line))}
 
-## ${t.gap.h}
+## ${t.numbers.h}
 
-${t.gap.p}
-
-${t.records.p}
-
-${img("dots", t.records.gap)}
-
-## ${t.demo.h}
-
-${t.demo.p}
-
-${img("demo", t.demo.h)}
+${row(["", ""])}
+${row(["---", "---"])}
+${t.numbers.rows.map(([a, b, note]) => row([a, `**${b}**${note ? ` (${note})` : ""}`])).join("\n")}
 
 ## ${t.casesH}
 
-${t.cases.map((c) => `### ${c.h}
-
-${c.p}${c.code ? `\n\n${w.code}: [${c.code.split("/").pop()}](${c.code}), [${w.test}](${tests[c.code]})` : ""}`).join("\n\n")}
+${[["gap", t.gap], ["notes", t.demo], ...t.cases.map((c) => [c.id, c])].map(([id, c]) => `- **[${c.h}](${page}#${id})**<br>${c.line}`).join("\n")}
 
 ## ${t.choices.h}
 
@@ -70,11 +54,7 @@ ${w.stack.map(row).join("\n")}
 
 ## ${t.making.h}
 
-${para([...t.making.p, t.making.checks])}
-
-## ${t.making.changedH}
-
-${t.making.changed.map(([a, x]) => `- **${a}**<br>${x}`).join("\n")}
+${para([t.making.p, t.making.checks])}
 
 ## ${t.nextH}
 
